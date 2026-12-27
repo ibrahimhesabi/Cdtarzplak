@@ -6,56 +6,74 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>CD Rafı</title>
 <style>
-:root{color-scheme:light;--bg:#dfe5ea;--panel:#f6f8fa;--ink:#17202b;--mute:#5d6977;--line:#b9c3cd;--acc:#2743d6}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b222c;--panel:#27303c;--ink:#eef2f6;--mute:#9daab9;--line:#414d5c;--acc:#8ea2ff}}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{font:15px/1.4 -apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header,footer{display:flex;gap:8px;align-items:center;padding:10px 16px}
-h1{font-size:20px;font-stretch:condensed;margin-right:auto}
-button,input,textarea,.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
-button{cursor:pointer}
-button.on{background:var(--ink);color:var(--bg)}
-input[type=range]{flex:1;padding:0;accent-color:var(--acc)}
-#shelf{flex:1;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:0 24px;min-height:0}
-.cd{flex:none;position:relative;height:var(--h);width:var(--w);perspective:900px;cursor:pointer}
+:root{color-scheme:light;--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--mute:#86868b;--fill:#7878801f;--seg:#fff;--ease:cubic-bezier(.32,.72,0,1)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--panel:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--fill:#7878803d;--seg:#636366}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
+header,footer{display:flex;gap:8px;align-items:center;padding:14px 20px}
+h1{font-size:28px;letter-spacing:-.02em;margin-right:auto}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.02em}
+button,.btn{font:inherit;font-weight:500;color:var(--ink);background:var(--fill);border:0;border-radius:99px;padding:8px 15px;text-decoration:none;cursor:pointer;transition:transform .25s var(--ease),opacity .25s}
+button:active,.btn:active{transform:scale(.95);opacity:.6}
+:focus:not(:focus-visible),dialog:focus{outline:0}
+:focus-visible{outline:2px solid var(--mute)}
+input,textarea{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:9px 12px;width:100%;-webkit-user-select:text;user-select:text}
+footer{justify-content:center}
+input[type=range]{max-width:220px;padding:0;background:none;accent-color:var(--mute)}
+#shelf{flex:1;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:0 24px;min-height:0;scrollbar-width:none}
+#shelf::-webkit-scrollbar{display:none}
+.cd{flex:none;position:relative;height:var(--h);width:var(--w);perspective:1400px;cursor:pointer;transition:transform .45s var(--ease)}
+.cd:active{transform:translateY(-10px)}
 .box{position:absolute;left:0;top:0;width:26px;height:100%;transform-style:preserve-3d;transform:rotateY(calc(var(--a)*-1))}
 .spine,.cover{position:absolute;top:0;height:100%;backface-visibility:hidden}
-.spine{left:0;width:26px;writing-mode:vertical-rl;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 0;line-height:26px;box-shadow:inset 3px 0 4px #fff5,inset -3px 0 4px #0006;border-block:5px solid #cfd6dccc}
-.cover{left:26px;width:var(--h);transform-origin:left;transform:rotateY(90deg);object-fit:cover;border:solid #cfd6dc;border-width:5px 4px 5px 0}
-.cd:focus-visible{outline:2px solid var(--acc)}
-#empty{margin:auto;text-align:center;max-width:30ch;color:var(--mute)}
-#empty button{margin-top:12px}
-dialog{width:min(820px,94vw);max-height:92dvh;margin:auto;border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:16px}
-dialog::backdrop{background:#0b1220b0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.case{position:relative;width:min(240px,62vw);aspect-ratio:1;margin-bottom:10px}
-.case img{position:relative;width:100%;height:100%;border:5px solid #cfd6dc}
-.disc{position:absolute;inset:4%;left:30%;border-radius:50%;aspect-ratio:1;height:92%;background:radial-gradient(circle,var(--panel) 0 7%,#dde 8% 17%,#0000 18%),conic-gradient(#c9ced6,#f4f0ff,#a8d8e8,#e9edf2,#f3d9c4,#c9ced6,#e4f3e0,#b9bfd0,#c9ced6)}
-.play .disc{animation:spin 2s linear infinite}
-@keyframes spin{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){.play .disc{animation:none}}
-.list button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;align-items:center}
-.list img{width:44px;height:44px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-bottom:10px}
+.spine{left:0;width:26px;writing-mode:vertical-rl;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:12px 0;line-height:26px}
+.cover{left:26px;width:var(--h);transform-origin:left;transform:rotateY(90deg);object-fit:cover}
+#empty{margin:auto;text-align:center;max-width:28ch;color:var(--mute)}
+#empty button{margin-top:16px}
+dialog{width:min(560px,100%);max-width:100%;height:fit-content;max-height:92dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--panel);color:var(--ink);padding:16px 20px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+dialog[open]{animation:up .5s var(--ease)}
+dialog.out{animation:up .3s var(--ease) reverse forwards}
+@keyframes up{from{transform:translateY(100%)}}
+dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.top{display:flex;justify-content:flex-end}
+.cols{text-align:center}
+.case{position:relative;width:min(230px,58vw);aspect-ratio:1;margin:8px auto 18px;transition:transform .7s var(--ease)}
+.case img{position:relative;width:100%;height:100%;border-radius:6px;box-shadow:0 16px 40px #0004}
+.disc{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,var(--panel) 0 7%,#d8d8de 8% 17%,#0000 18%),conic-gradient(#c7c7cc,#f2f2f7,#cfd8e6,#e5e5ea,#e6dbe8,#c7c7cc,#f2f2f7,#c7c7cc);transition:translate .7s var(--ease)}
+.play .case{transform:translateX(-18%)}
+.play .disc{translate:38% 0;animation:spin 2.4s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+p.sub{color:var(--mute)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:10px;padding:2px;margin-bottom:12px}
+.seg i{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);background:var(--seg);border-radius:8px;box-shadow:0 2px 6px #0002;transition:transform .4s var(--ease)}
+.seg button{position:relative;background:none;padding:5px;font-size:13px}
+section{text-align:left;min-height:200px}
+.list button{display:flex;gap:12px;width:100%;text-align:left;border-radius:0;background:none;align-items:center;padding:11px 2px;font-weight:400;border-bottom:1px solid var(--fill)}
+.list img{width:48px;height:48px;border-radius:5px}
+.list small{color:var(--mute)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center}
 dt{color:var(--mute)}
-dd input,textarea,#q{width:100%}
-textarea{min-height:140px}
-iframe{width:100%;height:175px;border:0;margin-top:12px}
+dd{text-align:right}
+textarea{min-height:160px}
+iframe{width:100%;height:175px;border:0;margin-top:14px;border-radius:12px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header><h1>CD Rafı</h1><button id="addBtn">CD ekle</button><button id="expBtn">Yedekle</button><button id="impBtn">Yükle</button><input type="file" id="file" accept=".json" hidden></header>
 <main id="shelf"></main>
-<footer><span>Sık</span><input type="range" id="zoom" min="0" max="1" step="0.01" value="0" aria-label="Rafı aç"><span>Açık</span></footer>
+<footer><input type="range" id="zoom" min="0" max="1" step="0.01" value="0" aria-label="Rafı aç"></footer>
 
-<dialog id="add">
-<div class="row"><button data-close>Kapat</button></div>
+<dialog id="add" tabindex="-1" autofocus>
+<div class="top"><button data-close>Kapat</button></div>
 <form id="sf" class="row"><input id="q" placeholder="Albüm, sanatçı, barkod veya Apple Music linki" required><button>Ara</button></form>
 <div id="res" class="list"></div>
 </dialog>
-<dialog id="det"></dialog>
+<dialog id="det" tabindex="-1" autofocus></dialog>
 
 <script>
 const $=s=>document.querySelector(s),shelf=$('#shelf'),det=$('#det'),KEY='cdrafi';
@@ -78,7 +96,7 @@ const toCd=r=>({id:r.collectionId,title:r.collectionName,artist:r.artistName,art
 
 function color(cd){return new Promise(ok=>{
   const i=new Image();i.crossOrigin='anonymous';
-  i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(i,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;ok([`rgb(${r},${g},${b})`,r*.3+g*.6+b*.1>140?'#111':'#fff'])}catch(e){ok()}};
+  i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(i,0,0,i.width*.04,i.height,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;ok([`rgb(${r},${g},${b})`,r*.3+g*.6+b*.1>140?'#111':'#fff'])}catch(e){ok()}};
   i.onerror=()=>ok();i.src=cd.art;
 })}
 async function add(cd){
@@ -100,26 +118,37 @@ function render(){
   layout();
 }
 
-// Rafı açıp kapatma
-let z=0;
+// Rafı açıp kapatma (yumuşak geçiş)
+let z=0,goal=0,raf=0;
 function layout(){
-  const h=Math.min(innerHeight*.5,260),a=z*42,rad=a*Math.PI/180,s=shelf.style;
-  s.setProperty('--h',h+'px');s.setProperty('--a',a+'deg');
-  s.setProperty('--w',(26*Math.cos(rad)+h*Math.sin(rad)+1+z*8)+'px');
+  const h=Math.min(innerHeight*.48,270),a=z*44,rad=a*Math.PI/180,st=shelf.style;
+  st.setProperty('--h',h+'px');st.setProperty('--a',a+'deg');
+  st.setProperty('--w',(26*Math.cos(rad)+h*Math.sin(rad)+1+z*10)+'px');
 }
-function setZoom(v){
+function step(){
   const mid=(shelf.scrollLeft+shelf.clientWidth/2)/shelf.scrollWidth;
-  z=Math.max(0,Math.min(1,v));$('#zoom').value=z;layout();
+  z+=(goal-z)*.16;
+  if(Math.abs(goal-z)<.002)z=goal;
+  layout();
   shelf.scrollLeft=mid*shelf.scrollWidth-shelf.clientWidth/2;
+  raf=z===goal?0:requestAnimationFrame(step);
 }
+function setZoom(v){goal=Math.max(0,Math.min(1,v));$('#zoom').value=goal;raf||=requestAnimationFrame(step)}
 $('#zoom').oninput=e=>setZoom(+e.target.value);
 let d0,z0;
 const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-shelf.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z}},{passive:true});
+shelf.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=goal}},{passive:true});
 shelf.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setZoom(z0+(dist(e.touches)-d0)/220)}},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-shelf.addEventListener('wheel',e=>{e.preventDefault();e.ctrlKey?setZoom(z-e.deltaY/200):shelf.scrollLeft+=e.deltaX+e.deltaY},{passive:false});
+shelf.addEventListener('wheel',e=>{e.preventDefault();e.ctrlKey?setZoom(goal-e.deltaY/200):shelf.scrollLeft+=e.deltaX+e.deltaY},{passive:false});
 addEventListener('resize',layout);
+
+// Sayfayı kaydırarak kapat
+function shut(d){d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},290)}
+document.querySelectorAll('dialog').forEach(d=>{
+  d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
+  d.addEventListener('click',e=>{if(e.target===d&&(e.clientY<d.getBoundingClientRect().top))shut(d)});
+});
 
 // Detay
 const audio=new Audio();
@@ -129,17 +158,17 @@ det.onclose=()=>audio.pause();
 
 async function open(i){
   const c=cds[i];
-  det.innerHTML=`<div class="row"><button data-close>Kapat</button></div><div class="cols"><div><div class="case"><div class="disc"></div><img alt="" src="${esc(c.art)}"></div><h2>${esc(c.title)}</h2><p>${esc(c.artist)}</p>
-  <div class="row" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="${esc(c.url)}">Apple Music’te aç</a><button id="del">Raftan kaldır</button></div></div>
-  <div><div class="row"><button data-t="0">Albüm</button><button data-t="1">Sürüm</button><button data-t="2">Notlar</button></div>
+  det.innerHTML=`<div class="top"><button data-close>Kapat</button></div><div class="cols"><div class="case"><div class="disc"></div><img alt="" src="${esc(c.art)}"></div><h2>${esc(c.title)}</h2><p class="sub">${esc(c.artist)}</p>
+  <div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(c.url)}">Apple Music’te aç</a><button id="del">Kaldır</button></div>
+  <div class="seg"><i></i><button data-t="0">Albüm</button><button data-t="1">Sürüm</button><button data-t="2">Notlar</button></div>
   <section><div class="list" id="tracks">Parçalar yükleniyor…</div><iframe allow="autoplay *; encrypted-media *" src="https://embed.music.apple.com/tr/album/${+c.id}" title="Apple Music çalar"></iframe></section>
   <section><dl><dt>Çıkış</dt><dd>${esc(c.date)}</dd><dt>Tür</dt><dd>${esc(c.genre)}</dd><dt>Parça</dt><dd>${esc(c.count)}</dd><dt>Hak sahibi</dt><dd>${esc(c.copy)}</dd><dt>Plak şirketi</dt><dd><input data-f="label" value="${esc(c.label)}"></dd><dt>Katalog no</dt><dd><input data-f="cat" value="${esc(c.cat)}"></dd></dl></section>
-  <section><textarea data-f="notes" placeholder="Nereden aldın, durumu nasıl?">${esc(c.notes)}</textarea></section></div></div>`;
-  const tabs=det.querySelectorAll('[data-t]'),secs=det.querySelectorAll('section');
-  const tab=n=>{secs.forEach((s,k)=>s.hidden=k!=n);tabs.forEach((b,k)=>b.classList.toggle('on',k==n))};
-  tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(0);
+  <section><textarea data-f="notes" placeholder="Nereden aldın, durumu nasıl?">${esc(c.notes)}</textarea></section></div>`;
+  const tabs=det.querySelectorAll('[data-t]'),secs=det.querySelectorAll('section'),pill=det.querySelector('.seg i');
+  const tab=n=>{secs.forEach((x,k)=>x.hidden=k!=n);pill.style.transform=`translateX(${n*100}%)`;secs[n].animate([{opacity:0},{opacity:1}],250)};
+  tabs.forEach(t=>t.onclick=()=>tab(+t.dataset.t));tab(0);
   det.querySelectorAll('[data-f]').forEach(f=>f.oninput=()=>{c[f.dataset.f]=f.value;save()});
-  det.querySelector('#del').onclick=()=>{if(confirm('Bu CD raftan kaldırılsın mı?')){cds.splice(i,1);save();det.close();render()}};
+  det.querySelector('#del').onclick=()=>{if(confirm('Bu CD raftan kaldırılsın mı?')){cds.splice(i,1);save();shut(det);render()}};
   det.showModal();
   const box=det.querySelector('#tracks');
   try{
@@ -151,7 +180,7 @@ async function open(i){
 }
 shelf.onclick=e=>{const el=e.target.closest('.cd');if(el)open(+el.dataset.i)};
 shelf.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.i)open(+e.target.dataset.i)};
-document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))e.target.closest('dialog').close()});
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))shut(e.target.closest('dialog'))});
 
 // Ekleme
 $('#addBtn').onclick=()=>$('#add').showModal();
