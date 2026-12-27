@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CD Rafı</title>
+<style>
+:root{color-scheme:light;--bg:#dfe5ea;--panel:#f6f8fa;--ink:#17202b;--mute:#5d6977;--line:#b9c3cd;--acc:#2743d6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b222c;--panel:#27303c;--ink:#eef2f6;--mute:#9daab9;--line:#414d5c;--acc:#8ea2ff}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.4 -apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,footer{display:flex;gap:8px;align-items:center;padding:10px 16px}
+h1{font-size:20px;font-stretch:condensed;margin-right:auto}
+button,input,textarea,.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
+button{cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+input[type=range]{flex:1;padding:0;accent-color:var(--acc)}
+#shelf{flex:1;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:0 24px;min-height:0}
+.cd{flex:none;position:relative;height:var(--h);width:var(--w);perspective:900px;cursor:pointer}
+.box{position:absolute;left:0;top:0;width:26px;height:100%;transform-style:preserve-3d;transform:rotateY(calc(var(--a)*-1))}
+.spine,.cover{position:absolute;top:0;height:100%;backface-visibility:hidden}
+.spine{left:0;width:26px;writing-mode:vertical-rl;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 0;line-height:26px;box-shadow:inset 3px 0 4px #fff5,inset -3px 0 4px #0006;border-block:5px solid #cfd6dccc}
+.cover{left:26px;width:var(--h);transform-origin:left;transform:rotateY(90deg);object-fit:cover;border:solid #cfd6dc;border-width:5px 4px 5px 0}
+.cd:focus-visible{outline:2px solid var(--acc)}
+#empty{margin:auto;text-align:center;max-width:30ch;color:var(--mute)}
+#empty button{margin-top:12px}
+dialog{width:min(820px,94vw);max-height:92dvh;margin:auto;border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:16px}
+dialog::backdrop{background:#0b1220b0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.case{position:relative;width:min(240px,62vw);aspect-ratio:1;margin-bottom:10px}
+.case img{position:relative;width:100%;height:100%;border:5px solid #cfd6dc}
+.disc{position:absolute;inset:4%;left:30%;border-radius:50%;aspect-ratio:1;height:92%;background:radial-gradient(circle,var(--panel) 0 7%,#dde 8% 17%,#0000 18%),conic-gradient(#c9ced6,#f4f0ff,#a8d8e8,#e9edf2,#f3d9c4,#c9ced6,#e4f3e0,#b9bfd0,#c9ced6)}
+.play .disc{animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.play .disc{animation:none}}
+.list button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;align-items:center}
+.list img{width:44px;height:44px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-bottom:10px}
+dt{color:var(--mute)}
+dd input,textarea,#q{width:100%}
+textarea{min-height:140px}
+iframe{width:100%;height:175px;border:0;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>CD Rafı</h1><button id="addBtn">CD ekle</button><button id="expBtn">Yedekle</button><button id="impBtn">Yükle</button><input type="file" id="file" accept=".json" hidden></header>
+<main id="shelf"></main>
+<footer><span>Sık</span><input type="range" id="zoom" min="0" max="1" step="0.01" value="0" aria-label="Rafı aç"><span>Açık</span></footer>
+
+<dialog id="add">
+<div class="row"><button data-close>Kapat</button></div>
+<form id="sf" class="row"><input id="q" placeholder="Albüm, sanatçı, barkod veya Apple Music linki" required><button>Ara</button></form>
+<div id="res" class="list"></div>
+</dialog>
+<dialog id="det"></dialog>
+
+<script>
+const $=s=>document.querySelector(s),shelf=$('#shelf'),det=$('#det'),KEY='cdrafi';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cds=[];
+try{cds=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cds))}catch(e){alert('Kaydedilemedi. Tarayıcı depolaması kapalı olabilir.')}}
+
+// iTunes Search API (anahtar gerektirmez, JSONP)
+function api(path,params){return new Promise((ok,no)=>{
+  const cb='cb'+Math.random().toString(36).slice(2),s=document.createElement('script');
+  const done=()=>{delete window[cb];s.remove();clearTimeout(t)};
+  const t=setTimeout(()=>{done();no()},10000);
+  window[cb]=d=>{done();ok(d.results||[])};
+  s.onerror=()=>{done();no()};
+  s.src=`https://itunes.apple.com/${path}?${new URLSearchParams({...params,country:'tr',callback:cb})}`;
+  document.body.append(s);
+})}
+const toCd=r=>({id:r.collectionId,title:r.collectionName,artist:r.artistName,art:r.artworkUrl100.replace('100x100','600x600'),date:(r.releaseDate||'').slice(0,10),genre:r.primaryGenreName,copy:r.copyright,count:r.trackCount,url:r.collectionViewUrl,label:'',cat:'',notes:''});
+
+function color(cd){return new Promise(ok=>{
+  const i=new Image();i.crossOrigin='anonymous';
+  i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(i,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;ok([`rgb(${r},${g},${b})`,r*.3+g*.6+b*.1>140?'#111':'#fff'])}catch(e){ok()}};
+  i.onerror=()=>ok();i.src=cd.art;
+})}
+async function add(cd){
+  if(cds.some(c=>c.id===cd.id))return;
+  [cd.bg,cd.fg]=await color(cd)||['#333c48','#fff'];
+  cds.push(cd);
+  cds.sort((a,b)=>a.artist.localeCompare(b.artist,'tr')||a.date.localeCompare(b.date));
+  save();render();
+}
+
+function render(){
+  if(!cds.length){
+    shelf.innerHTML='<div id="empty"><p>Rafın boş. “CD ekle” ile ilk albümünü koy.</p><button id="demo">Örnek albümlerle dene</button></div>';
+    $('#demo').onclick=async()=>{for(const term of ['Daft Punk Random Access Memories','Daft Punk Discovery','Tarkan Karma','Sezen Aksu Gülümse','Massive Attack Mezzanine','Radiohead OK Computer']){
+      try{const r=await api('search',{term,entity:'album',limit:1});if(r[0])await add(toCd(r[0]))}catch(e){alert('Apple servisine ulaşılamadı.');break}}};
+    return;
+  }
+  shelf.innerHTML=cds.map((c,i)=>`<div class="cd" tabindex="0" role="button" data-i="${i}" aria-label="${esc(c.artist+', '+c.title)}"><div class="box"><div class="spine" style="background:${esc(c.bg)};color:${esc(c.fg)}">${esc(c.artist)} • ${esc(c.title)}</div><img class="cover" loading="lazy" alt="" src="${esc(c.art)}"></div></div>`).join('');
+  layout();
+}
+
+// Rafı açıp kapatma
+let z=0;
+function layout(){
+  const h=Math.min(innerHeight*.5,260),a=z*42,rad=a*Math.PI/180,s=shelf.style;
+  s.setProperty('--h',h+'px');s.setProperty('--a',a+'deg');
+  s.setProperty('--w',(26*Math.cos(rad)+h*Math.sin(rad)+1+z*8)+'px');
+}
+function setZoom(v){
+  const mid=(shelf.scrollLeft+shelf.clientWidth/2)/shelf.scrollWidth;
+  z=Math.max(0,Math.min(1,v));$('#zoom').value=z;layout();
+  shelf.scrollLeft=mid*shelf.scrollWidth-shelf.clientWidth/2;
+}
+$('#zoom').oninput=e=>setZoom(+e.target.value);
+let d0,z0;
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+shelf.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z}},{passive:true});
+shelf.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setZoom(z0+(dist(e.touches)-d0)/220)}},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+shelf.addEventListener('wheel',e=>{e.preventDefault();e.ctrlKey?setZoom(z-e.deltaY/200):shelf.scrollLeft+=e.deltaX+e.deltaY},{passive:false});
+addEventListener('resize',layout);
+
+// Detay
+const audio=new Audio();
+audio.onplay=()=>det.classList.add('play');
+audio.onpause=audio.onended=()=>det.classList.remove('play');
+det.onclose=()=>audio.pause();
+
+async function open(i){
+  const c=cds[i];
+  det.innerHTML=`<div class="row"><button data-close>Kapat</button></div><div class="cols"><div><div class="case"><div class="disc"></div><img alt="" src="${esc(c.art)}"></div><h2>${esc(c.title)}</h2><p>${esc(c.artist)}</p>
+  <div class="row" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="${esc(c.url)}">Apple Music’te aç</a><button id="del">Raftan kaldır</button></div></div>
+  <div><div class="row"><button data-t="0">Albüm</button><button data-t="1">Sürüm</button><button data-t="2">Notlar</button></div>
+  <section><div class="list" id="tracks">Parçalar yükleniyor…</div><iframe allow="autoplay *; encrypted-media *" src="https://embed.music.apple.com/tr/album/${+c.id}" title="Apple Music çalar"></iframe></section>
+  <section><dl><dt>Çıkış</dt><dd>${esc(c.date)}</dd><dt>Tür</dt><dd>${esc(c.genre)}</dd><dt>Parça</dt><dd>${esc(c.count)}</dd><dt>Hak sahibi</dt><dd>${esc(c.copy)}</dd><dt>Plak şirketi</dt><dd><input data-f="label" value="${esc(c.label)}"></dd><dt>Katalog no</dt><dd><input data-f="cat" value="${esc(c.cat)}"></dd></dl></section>
+  <section><textarea data-f="notes" placeholder="Nereden aldın, durumu nasıl?">${esc(c.notes)}</textarea></section></div></div>`;
+  const tabs=det.querySelectorAll('[data-t]'),secs=det.querySelectorAll('section');
+  const tab=n=>{secs.forEach((s,k)=>s.hidden=k!=n);tabs.forEach((b,k)=>b.classList.toggle('on',k==n))};
+  tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(0);
+  det.querySelectorAll('[data-f]').forEach(f=>f.oninput=()=>{c[f.dataset.f]=f.value;save()});
+  det.querySelector('#del').onclick=()=>{if(confirm('Bu CD raftan kaldırılsın mı?')){cds.splice(i,1);save();det.close();render()}};
+  det.showModal();
+  const box=det.querySelector('#tracks');
+  try{
+    const t=(await api('lookup',{id:c.id,entity:'song',limit:100})).filter(r=>r.wrapperType==='track');
+    box.innerHTML=t.map(r=>`<button data-src="${esc(r.previewUrl||'')}">${+r.trackNumber}. ${esc(r.trackName)}</button>`).join('')||'Parça listesi bulunamadı.';
+    box.onclick=e=>{const src=e.target.closest('button')?.dataset.src;if(!src)return;
+      if(audio.src===src&&!audio.paused)audio.pause();else{audio.src=src;audio.play()}};
+  }catch(e){box.textContent='Parçalar alınamadı. İnternet bağlantını kontrol et.'}
+}
+shelf.onclick=e=>{const el=e.target.closest('.cd');if(el)open(+el.dataset.i)};
+shelf.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.i)open(+e.target.dataset.i)};
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))e.target.closest('dialog').close()});
+
+// Ekleme
+$('#addBtn').onclick=()=>$('#add').showModal();
+$('#sf').onsubmit=async e=>{
+  e.preventDefault();
+  const q=$('#q').value.trim(),res=$('#res');res.textContent='Aranıyor…';
+  const link=q.match(/music\.apple\.com\/.*\/album\/(?:[^/]+\/)?(\d+)/);
+  try{
+    const r=(link?await api('lookup',{id:link[1]}):/^\d{8,14}$/.test(q)?await api('lookup',{upc:q}):await api('search',{term:q,entity:'album',limit:20})).filter(x=>x.collectionId&&x.artworkUrl100);
+    res.innerHTML=r.length?'':'Sonuç yok. Albüm adını ya da Apple Music linkini dene.';
+    r.forEach(x=>{const b=document.createElement('button');
+      b.innerHTML=`<img alt="" src="${esc(x.artworkUrl100)}"><span>${esc(x.collectionName)}<br><small>${esc(x.artistName)}</small></span>`;
+      b.onclick=async()=>{b.disabled=true;await add(toCd(x));b.append(' ✓')};res.append(b)});
+  }catch(err){res.textContent='Apple servisine ulaşılamadı. Tekrar dene.'}
+};
+
+// Yedek
+$('#expBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cds)],{type:'application/json'}));a.download='cd-rafi.json';a.click()};
+$('#impBtn').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
+  for(const c of d)if(+c.id&&c.title&&c.artist&&c.art)await add({...c,date:c.date||''});}catch(x){alert('Bu dosya okunamadı. cd-rafi.json yedeğini seç.')}e.target.value=''};
+render();
+</script>
+</body>
+</html>
