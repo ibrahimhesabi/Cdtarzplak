@@ -18,24 +18,24 @@ button{border:0;background:none;cursor:pointer}
 .top button:hover{background:var(--card)}
 #cap{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;padding:0 20px}
 #cap b{display:block;font-size:16px}#cap span{color:var(--mut)}
-.cd{position:absolute;left:50%;top:47%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);perspective:1100px;pointer-events:none}
+.cd{position:absolute;left:50%;top:44%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);perspective:1100px;pointer-events:none}
 .lift,.box{position:absolute;inset:0;transform-style:preserve-3d}
 .lift{transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
 .hov .lift{transform:translateY(-9%)}
 .face{position:absolute;pointer-events:auto}
-/* ön kapak: şeffaf plastik kutu, solda menteşe, içinde kitapçık */
-.front{inset:0;transform:translateZ(calc(var(--d)/2));border-radius:3px;background:linear-gradient(90deg,#d9dde2cc,#f8fafbaa 3%,#9aa0a8cc 8%,#eef1f3aa 9%);box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #0003}
-.front:before{content:"";position:absolute;inset:2.5% 2.5% 2.5% 10%;background:var(--art) center/cover;box-shadow:0 0 3px #0008}
-.front:after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(118deg,#fff0 18%,#ffffff70 30%,#ffffff18 42%,#fff0 43% 72%,#ffffff38 80%,#fff0 88%),repeating-linear-gradient(#fff9 0 1px,#0005 1px 3px,#0000 3px 7px) left/8% 100% no-repeat}
-.hov .front:after{filter:brightness(1.35)}
+/* ön kapak: albüm + ince, şeffaf plastik kaplama */
+.front{inset:0;transform:translateZ(calc(var(--d)/2));border-radius:3px;background:var(--c) var(--art) center/cover}
+.front:before{content:"";position:absolute;inset:0;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff80,inset 1px 1px 3px #ffffffb0,inset -1px -1px 3px #0005}
+.front:after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(115deg,#ffffff42,#ffffff12 28%,#fff0 28.5% 62%,#ffffff1c 78%,#fff0) 0 0/200% 100%;transition:background-position .6s}
+.hov .front:after{background-position:60% 0}
 .pad{position:absolute;left:0;right:0;top:100%;height:10%;pointer-events:auto}
 /* sırt: yalnızca albüm rengi + plastik parlaması */
-.side{top:0;bottom:0;width:var(--d);left:calc(50% - var(--d)/2);background:linear-gradient(90deg,#ffffffd0,#fff2 14%,#0000 30% 62%,#ffffff55 74%,#0004 90%,#ffffffb0),linear-gradient(#e8ecef 0 2.5%,#0000 2.5% 97.5%,#c9ced3 97.5%),var(--c)}
+.side{top:0;bottom:0;width:var(--d);left:calc(50% - var(--d)/2);background:linear-gradient(90deg,#ffffff70,#fff1 18%,#0000 45%,#ffffff2e 75%,#0003),var(--c);box-shadow:inset 0 0 0 1px #ffffff40}
 .l{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 .r{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
-.top3{left:0;right:0;height:var(--d);top:calc(var(--d)/-2);background:linear-gradient(#fff,#b9bfc6);transform:rotateX(90deg)}
-.refl{position:absolute;left:0;right:0;top:100.5%;height:45%;transform:translateZ(calc(var(--d)/2));overflow:hidden;opacity:var(--o,.28);-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000)}
-.refl:before{content:"";position:absolute;left:10%;right:2.5%;top:0;height:calc(var(--s)*.95);background:var(--art) center/cover;transform:scaleY(-1)}
+.top3{left:0;right:0;height:var(--d);top:calc(var(--d)/-2);background:linear-gradient(#ffffff90,#ffffff30),var(--c);transform:rotateX(90deg)}
+.refl{position:absolute;left:0;right:0;top:100.5%;height:24%;transform:translateZ(calc(var(--d)/2));overflow:hidden;opacity:var(--o,.28);-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000)}
+.refl:before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--s)*.95);background:var(--art) center/cover;transform:scaleY(-1)}
 #empty{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
 .btn{background:var(--ink);color:var(--bg);border-radius:22px;padding:11px 20px;font-weight:600}
 .sheet{position:fixed;inset:0;z-index:6000;background:var(--bg);display:none;overflow:auto;padding:max(60px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 30px max(18px,env(safe-area-inset-left))}
@@ -63,12 +63,31 @@ h2{margin-top:14px;font-size:20px}.sub{color:var(--mut);margin:2px 0 10px}
 .row.now{font-weight:700}
 .links{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.links>*{color:var(--mut);text-decoration:underline}
 textarea{min-height:110px;resize:vertical;margin-top:10px}
+#glow{position:fixed;inset:0;pointer-events:none;background:var(--tint,#888);opacity:.22;transition:background-color .6s;-webkit-mask:radial-gradient(70% 60% at 50% 45%,#000,#0000);mask:radial-gradient(70% 60% at 50% 45%,#000,#0000)}
+#cap{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 34px)}#cap b{font-size:19px;letter-spacing:-.02em}
+#seek{position:fixed;z-index:4000;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(320px,70vw);accent-color:var(--ink)}
+.brand{position:fixed;z-index:4000;left:max(18px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));pointer-events:none}
+.brand b{display:block;font-size:19px;letter-spacing:-.03em}.brand span{color:var(--mut);font-size:12px}
+.top select{background:none;border:0;color:var(--ink);font-size:13px}
+.sheet.on{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.res button{transition:transform .2s}.res button:hover{transform:translateY(-5px)}
+.res img,.art img{border-radius:4px}
+.art .disc{overflow:hidden;background:var(--art) center/cover;-webkit-mask:radial-gradient(circle,#0000 0 7%,#000 7.3%);mask:radial-gradient(circle,#0000 0 7%,#000 7.3%);animation:out .7s .15s both cubic-bezier(.2,.8,.2,1)}
+.disc:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ddd 0 12%,#fff8 12.5% 17%,#0000 17.5% 98%,#ddd 98.5%),conic-gradient(#fff0,#fff7,#f9c8,#fff0 25%,#fff0 50%,#fff7,#9ef8,#fff0 75%)}
+@keyframes out{from{left:3%}}
+.play .disc{animation:spin 2.5s linear infinite}
+.row{transition:background-color .2s}button.row:hover{background-color:var(--card)}
+.row.now{background-image:linear-gradient(90deg,#8883 var(--p,0%),#0000 0)}
+.tag:empty{display:none}
 </style>
 </head>
 <body>
+<div id="glow"></div>
 <div id="shelf"></div>
+<div class="brand"><b>CD Rafım</b><span id="count"></span></div>
+<input type="range" id="seek" min="0" step="1" aria-label="Rafta gezin">
 <div id="empty"><h2>Rafın boş</h2><p>Apple Music'te bir albüm ara, CD olarak rafına dizilsin.</p><button class="btn" data-add>CD ekle</button></div>
-<div class="top"><button data-add aria-label="CD ekle">＋</button><button id="zoom" aria-label="Görünümü değiştir">|||/</button></div>
+<div class="top"><select id="sort" aria-label="Sırala"><option value="">Sırala</option><option value="at">Eklenme</option><option value="artist">Sanatçı</option><option value="name">Albüm</option><option value="date">Yıl</option></select><button data-add aria-label="CD ekle">＋</button><button id="zoom" aria-label="Görünümü değiştir">|||/</button></div>
 <div id="cap"></div>
 
 <div class="sheet" id="search"><button class="x" aria-label="Kapat">✕</button><div class="wrap">
@@ -82,6 +101,7 @@ textarea{min-height:110px;resize:vertical;margin-top:10px}
 const $=s=>document.querySelector(s), KEY='cdrafim';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let cds=[];try{cds=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+if(!Array.isArray(cds))cds=[];cds.forEach((c,i)=>c.at??=i);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cds))}catch(e){alert('Kaydedilemedi: tarayıcı depolaması kapalı.')}};
 
 /* Apple arama servisi (JSONP, anahtar gerekmez) */
@@ -112,10 +132,12 @@ function build(){
     shelf.append(e);return e;
   });
   $('#empty').style.display=cds.length?'none':'grid';
+  $('#count').textContent=cds.length+' albüm';
+  $('#seek').max=Math.max(0,cds.length-1);$('#seek').hidden=cds.length<2;$('#sort').hidden=cds.length<2;
   target=clampPos(target);pos=clampPos(pos);last='';
 }
 function draw(){
-  S=Math.round(Math.min(innerHeight*.5,innerWidth*.5,380));D=Math.max(14,Math.round(S*.085));
+  S=Math.round(Math.min(innerHeight*.47,innerWidth*.5,380));D=Math.max(14,Math.round(S*.085));
   shelf.style.setProperty('--s',S+'px');shelf.style.setProperty('--d',D+'px');shelf.style.setProperty('--o',.28*Math.max(0,1-m));
   els.forEach((e,i)=>{
     const d=i-pos,a=Math.abs(d),sg=Math.sign(d),t=Math.min(a,1);
@@ -130,6 +152,7 @@ function draw(){
 }
 function caption(){
   const c=cds[hov&&mode?+hov.dataset.i:Math.round(pos)];
+  $('#glow').style.backgroundColor=c?c.bg:'transparent';$('#seek').value=Math.round(pos);
   $('#cap').innerHTML=c?`<b>${esc(c.name)}</b><span>${esc(c.artist)}</span>`:'';
 }
 (function loop(){
@@ -173,6 +196,10 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')go(target-1);
   if(e.key==='Enter'&&cds.length&&!e.target.closest('button'))open_(Math.round(pos));
 });
+$('#seek').oninput=e=>go(+e.target.value);
+$('#sort').onchange=e=>{const k=e.target.value;if(!k)return;
+  cds.sort((a,b)=>k==='at'?a.at-b.at:String(a[k]||'').localeCompare(String(b[k]||''),'tr'));
+  save();build();go(0);e.target.value=''};
 $('#zoom').onclick=()=>{mode=1-mode;hover(null)};
 
 /* ---------- arama ve ekleme ---------- */
@@ -214,30 +241,34 @@ function color(url){return new Promise(ok=>{
   }catch(e){fail()}};
   im.src=url;
 })}
+const pending=new Set();
 async function add(id){
+  if(pending.has(id))return;
   let i=cds.findIndex(c=>c.id===id);
   if(i<0){
-    $('#msg').textContent='Rafa ekleniyor…';
+    pending.add(id);$('#msg').textContent='Rafa ekleniyor…';
     try{
       const a=(await api(`lookup?id=${id}`))[0];
       if(!a)throw 0;
       if(cds.some(c=>c.id===id))return;
       cds.push({id,name:a.collectionName,artist:a.artistName,art:a.artworkUrl100,date:a.releaseDate,genre:a.primaryGenreName,
-        label:a.copyright,count:a.trackCount,url:a.collectionViewUrl,note:'',paid:'',state:'',...await color(big(a.artworkUrl100,100))});
+        label:a.copyright,count:a.trackCount,url:a.collectionViewUrl,note:'',paid:'',state:'',at:Date.now(),...await color(big(a.artworkUrl100,100))});
       i=cds.length-1;save();build();
     }catch(e){$('#msg').textContent='Eklenemedi, tekrar dene.';return}
+    finally{pending.delete(id)}
   }
-  close_();mode=0;go(i);
+  close_();$('#q').value=$('#msg').textContent=$('#res').innerHTML='';mode=0;go(i);
 }
 
 /* ---------- ayrıntı ---------- */
 const audio=new Audio();
-audio.onpause=audio.onended=()=>{$('.art')?.classList.remove('play');document.querySelector('.row.now')?.classList.remove('now')};
+audio.ontimeupdate=()=>document.querySelector('.row.now')?.style.setProperty('--p',(audio.currentTime/audio.duration*100||0)+'%');
+audio.onpause=()=>{if(!audio.paused)return;$('.art')?.classList.remove('play');document.querySelector('.row.now')?.classList.remove('now')};
 let tracks={};
 function open_(i){
   const c=cds[i],year=(c.date||'').slice(0,4);
   $('#body').innerHTML=`<div class="detail"><div>
-    <div class="art"><div class="disc"></div><img src="${esc(big(c.art,600))}" alt="${esc(c.name)}"></div>
+    <div class="art" style="--art:url(&quot;${esc(encodeURI(big(c.art,600)))}&quot;)"><div class="disc"></div><img src="${esc(big(c.art,600))}" alt="${esc(c.name)}"></div>
     <h2>${esc(c.name)}</h2><p class="sub">${esc(c.artist)}</p>
     <span class="tag">${esc(year)}</span><span class="tag">${esc(c.genre)}</span></div>
    <div><div class="tabs"><button>Albüm</button><button>Sürüm</button><button>Notlar</button></div><div id="tab"></div>
@@ -261,7 +292,7 @@ function open_(i){
           const u=list[j].previewUrl;if(!u)return;
           if(audio.src===u&&!audio.paused)return audio.pause();
           document.querySelector('.row.now')?.classList.remove('now');
-          audio.src=u;audio.play().then(()=>{b.classList.add('now');$('.art').classList.add('play')}).catch(()=>{});
+          audio.src=u;audio.onended=()=>{document.querySelector('.row.now')?.classList.remove('now');$('.art')?.classList.remove('play');box.querySelectorAll('button.row')[j+1]?.click()};audio.play().then(()=>{b.classList.add('now');$('.art').classList.add('play')}).catch(()=>{});
         });
       }catch(e){box.innerHTML='<p class="sub">Parçalar alınamadı. Sekmeye tekrar dokun.</p>'}
     }
@@ -277,8 +308,8 @@ $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   try{
     const d=JSON.parse(await e.target.files[0].text());
-    if(!Array.isArray(d)||!d.every(c=>c.id&&c.art&&/^(rgb|hsl)\([\d ,%]+\)$/.test(c.bg)&&/^#[0-9a-f]+$/.test(c.fg)))throw 0;
-    d.forEach(c=>{if(!/^https:/.test(c.url))c.url='';if(!cds.some(x=>x.id===c.id))cds.push(c)});
+    if(!Array.isArray(d)||!d.every(c=>Number.isInteger(c.id)&&c.art&&/^(rgb|hsl)\([\d ,%]+\)$/.test(c.bg)&&/^#[0-9a-f]+$/.test(c.fg)))throw 0;
+    d.forEach(c=>{if(!/^https:/.test(c.url))c.url='';c.at??=Date.now();if(!cds.some(x=>x.id===c.id))cds.push(c)});
     save();build();close_();last='';
   }catch(x){$('#msg').textContent='Bu dosya geçerli bir yedek değil.'}
 };
