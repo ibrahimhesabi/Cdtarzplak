@@ -389,15 +389,22 @@ build();
 <div id="pv"><button id="pvx" class="glass" aria-label="Kapat">✕</button><div id="pvb"></div></div>
 <script>
 /* fotoğraflar büyük olduğu için IndexedDB'de saklanır */
-const idb=new Promise(ok=>{const r=indexedDB.open('cdrafim',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});
-async function store(key,val){const db=await idb;if(!db)return;return new Promise(ok=>{const q=db.transaction('p',val?'readwrite':'readonly').objectStore('p');const r=val?q.put(val,key):q.get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})}
+const mem={};let dbp;
+const idb=()=>dbp||=new Promise(ok=>{setTimeout(ok,800);try{const r=indexedDB.open('cdrafim',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}});
+/* depolama çalışmasa bile önizleme açılır; fotoğraflar o oturumda bellekte kalır */
+async function store(key,val){
+  if(val)mem[key]=val;
+  const db=await idb();if(!db)return mem[key];
+  return new Promise(ok=>{setTimeout(()=>ok(mem[key]),800);try{const o=db.transaction('p',val?'readwrite':'readonly').objectStore('p');const r=val?o.put(val,key):o.get(key);r.onsuccess=()=>ok(val||r.result);r.onerror=()=>ok(mem[key])}catch(e){ok(mem[key])}});
+}
 const shrink=file=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.onerror=no;im.src=u});
 const TYPES={jewel:'Jewel case',digi2:'Digipak (2 kanat)',digi3:'Digipak (3 kanat)',sleeve:'Karton kılıf'};
 let pv=null;
 async function openPv(c){
   audio.pause();
+  $('#pv').classList.add('on');$('#pvb').innerHTML='<h2>Açılıyor…</h2>';
   const data=(await store(c.id))||{type:'',img:{}};
-  pv={c,data,url:null};$('#pv').classList.add('on');chooser();
+  pv={c,data,url:null};chooser();
   try{const l=tracks[c.id]||=(await api(`lookup?id=${c.id}&entity=song&limit=200`)).filter(x=>x.wrapperType==='track');pv.url=l.find(x=>x.previewUrl)?.previewUrl}catch(e){}
 }
 function chooser(){
@@ -407,8 +414,8 @@ function chooser(){
   if(data.type==='digi3'){slots.right='Sağ iç kanat';slots.back='Arka yüz'}
   $('#pvb').innerHTML=`<h2>CD’nin kabı nasıl?</h2><div class="pick">${Object.entries(TYPES).map(([k,v])=>`<button class="glass ${data.type===k?'sel':''}" data-t="${k}">${v}</button>`).join('')}</div>`+
   (data.type?`<h2>Fotoğraflarını ekle</h2><div class="pick">${Object.entries(slots).map(([k,v])=>`<label class="glass"><img src="${esc(data.img[k]||big(c.art,200))}" alt="">${v}<input type="file" accept="image/*" data-k="${k}" hidden></label>`).join('')}</div><div class="bar"><button class="btn" id="show">Önizlemeyi aç</button></div>`:'');
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{data.type=b.dataset.t;store(c.id,data);chooser()});
-  document.querySelectorAll('[data-k]').forEach(f=>f.onchange=async()=>{try{data.img[f.dataset.k]=await shrink(f.files[0]);await store(c.id,data);chooser()}catch(e){alert('Bu fotoğraf açılamadı. JPG ya da PNG dene.')}});
+  document.querySelectorAll('#pvb [data-t]').forEach(b=>b.onclick=()=>{data.type=b.dataset.t;store(c.id,data);chooser()});
+  document.querySelectorAll('#pvb [data-k]').forEach(f=>f.onchange=async()=>{try{data.img[f.dataset.k]=await shrink(f.files[0]);await store(c.id,data);chooser()}catch(e){alert('Bu fotoğraf açılamadı. JPG ya da PNG dene.')}});
   if(data.type)$('#show').onclick=scene;
 }
 function scene(){
