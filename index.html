@@ -357,34 +357,43 @@ build();
 <style>
 #seek{height:12px}#drop{top:1px;width:36px;height:10px}#seek.drag #drop{top:-3px;height:18px}#seek:before{content:"";position:absolute;inset:-14px 0}
 #cap{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 30px)}
-#pv{position:fixed;inset:0;z-index:7000;display:none;flex-direction:column;align-items:center;overflow:auto;padding:16px 12px 28px;background:var(--bg);text-align:center}
-#pv.on{display:flex}#pvx{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:20px}
-#pv h2{margin:6px 48px 16px}
-.pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:560px}
-.pick>*{padding:14px 18px;border-radius:20px;cursor:pointer}.pick .sel{background:var(--ink);color:var(--bg)}
-.pick img{display:block;width:74px;height:74px;object-fit:cover;border-radius:8px;margin:0 auto 6px}
-#scene{position:relative;flex:none;width:var(--p);height:var(--p);margin:4px 0 22px;perspective:1100px}
-#kit{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.8,.2,1)}
-.tray,.flap,.flap>div{position:absolute;inset:0;background-size:cover;background-position:center}
-.tray{background-color:#1b1b1e;box-shadow:0 14px 30px #0006}
-.flap{transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
-.flap>div{backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:#ddd;box-shadow:inset 0 0 0 1px #fff6}
-.flap>div:last-child{transform:rotateY(180deg)}
-.fl{left:-100%;right:100%;transform-origin:right;transform:translateX(0) translateZ(4px) rotateY(180deg)}
-.fr{left:100%;right:-100%;transform-origin:left;transform:translateZ(2px) rotateY(-180deg);transition-delay:0s}
-.open .fl{transform:rotateY(8deg)}.open .fr{transform:rotateY(-8deg);transition-delay:.6s}
-.jewel .tray,.jewel .flap>div{border-radius:4px;box-shadow:inset 0 0 0 3px #ffffff55,0 10px 24px #0004}
-.jewel .flap>div:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff38,#fff0 35% 70%,#ffffff1f)}
+#pv{position:fixed;inset:0;z-index:7000;display:none;flex-direction:column;align-items:center;overflow:auto;padding:16px 12px 28px;background:var(--bg);text-align:center;user-select:none;-webkit-user-select:none}
+#pv.on{display:flex}#pvx{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:20px;z-index:2}#pv h2{margin:6px 48px 16px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:560px}.pick>*{padding:14px 18px;border-radius:20px;cursor:pointer}.pick .sel{background:var(--ink);color:var(--bg)}
+.pick img,.pick u{display:block;width:74px;height:74px;object-fit:cover;border-radius:8px;margin:0 auto 6px}.pick u{width:16px}
+#scene{flex:none;width:100%;height:calc(var(--p) + 50px);display:grid;place-items:center;perspective:1200px;touch-action:none;cursor:grab}
+#kit,.lid,.wing{transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.2,.4,1)}.drag,.drag *{transition:none!important}
+#kit{position:relative;width:var(--p);height:var(--p)}
+.tray,.back,.lid,.wing,.spine,.lid>div,.wing>div{position:absolute;inset:0;background-size:cover;background-position:center}
+.tray{transform:translateZ(calc(var(--t)/-2 + 1px));background-color:#19191c}
+.back{transform:translateZ(calc(var(--t)/-2)) rotateY(180deg);background-color:var(--c);backface-visibility:hidden}
+.spine{right:auto;width:var(--t);left:calc(var(--t)/-2);transform:rotateY(-90deg)}
+.lid{transform-origin:left}.wing{left:100%;right:-100%;transform-origin:left}
+.lid>div,.wing>div{backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:#ddd}
+.lid>.in,.wing>.out{transform:rotateY(180deg)}
+.lid .art{position:absolute;inset:0 0 0 7%;width:auto;aspect-ratio:auto;background:center/cover}
+.lid .strip{position:absolute;inset:0 93% 0 0;background:center/cover}
+/* jewel case: kalın, parlak, şeffaf plastik */
+.jewel .lid>.out{background:#e8f0f638;border-radius:5px;box-shadow:inset 0 0 0 2px #ffffffd0,inset 0 0 0 5px #cfdbe455,inset 0 0 14px #fff9,0 12px 30px #0006}
+.jewel .lid .art{inset:3.5% 3.5% 3.5% 13%;box-shadow:0 0 0 1px #0005}
+.jewel .lid .strip{inset:2% 90% 2% 1.5%}
+.jewel .lid>.out:after{content:"";position:absolute;inset:0;border-radius:5px;pointer-events:none;background:linear-gradient(112deg,#fff0 14%,#ffffffa0 24%,#ffffff20 33%,#fff0 34% 58%,#ffffff55 62%,#fff0 70%),linear-gradient(90deg,#0000 10.5%,#fff 11%,#0004 11.6%,#0000 12.4%),linear-gradient(#ffffff90 0 1.5%,#0000 3% 97%,#ffffff70)}
+.jewel .lid>.out i{position:absolute;z-index:1;width:11%;height:2.6%;right:14%;top:1%;border-radius:4px;background:#ffffffb0;box-shadow:0 1px 3px #0006}.jewel .lid>.out i+i{top:auto;bottom:1%}
+.jewel .lid>.in{box-shadow:inset 0 0 0 6px #e4edf380,inset 0 0 18px #fff8}
+.jewel .tray{border-radius:5px;box-shadow:inset 0 0 0 3px #ffffff80,inset 0 0 0 9px #ffffff1c,0 12px 30px #0006}
+.jewel .tray:after{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 3px #ffffff26,inset 0 3px 14px #000}
+.jewel .spine{box-shadow:inset 0 0 0 2px #fff9,inset 6px 0 8px #fff6}
 .cdisc{border-radius:50%;background:center/cover;-webkit-mask:radial-gradient(circle,#0000 0 7%,#000 7.5%);mask:radial-gradient(circle,#0000 0 7%,#000 7.5%)}
 .cdisc:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ccc 0 11%,#fff7 11.5% 16%,#0000 16.5% 97.5%,#ddd 98%),conic-gradient(#fff0,#fff6,#fff0 25% 50%,#9ef6,#fff0 75%)}
-#tdisc{position:absolute;inset:5%;transform:translateZ(1px);transition:translate 1s}
-.sleeve #tdisc{transform:translateZ(-1px)}.sleeve.open #tdisc{translate:62% 0}
-#player{flex:none;width:calc(var(--p)*1.3);border-radius:36px;padding:14px;background:var(--glass);box-shadow:inset 0 1px 0 var(--rim),0 14px 34px #0004}
-#well{position:relative;width:var(--p);height:var(--p);margin:auto;border-radius:50%;background:radial-gradient(circle,#999 0 6%,#222 7% 100%);box-shadow:inset 0 6px 18px #000}
+#tdisc{position:absolute;inset:6%;transform:translateZ(calc(var(--t)/-2 + 3px));touch-action:none}
+.sleeve #tdisc{inset:6% -12% 6% 24%;transform:translateZ(-2px)}
+#hint,#lcd{color:var(--mut);font-size:13px;min-height:18px;margin:4px 0 10px}
+#player{flex:none;width:max(250px,calc(var(--p)*1.2));border-radius:36px;padding:16px;margin-top:6px}
+#well{position:relative;width:170px;height:170px;margin:auto;border-radius:50%;background:radial-gradient(circle,#999 0 6%,#222 7% 100%);box-shadow:inset 0 6px 18px #000;touch-action:none}
 #pdisc{position:absolute;inset:4%;visibility:hidden}.playing #pdisc{animation:spin 1.6s linear infinite}
-#lcd{margin-top:10px;font-size:12px;color:var(--mut);min-height:16px}
-.bar{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}.bar .btn[hidden]{display:none}
+.keys{display:flex;justify-content:center;gap:14px}.keys button{width:52px;height:52px;border-radius:26px;background:var(--card);font-size:18px}
 .fly{position:fixed;z-index:9500;pointer-events:none}
+#kit,.lid,.wing{pointer-events:none}.tray,.back,.spine,.lid>div,.wing>div,#tdisc{pointer-events:auto}
 </style>
 <div id="pv"><button id="pvx" class="glass" aria-label="Kapat">✕</button><div id="pvb"></div></div>
 <script>
@@ -401,69 +410,102 @@ const shrink=file=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObject
 const TYPES={jewel:'Jewel case',digi2:'Digipak (2 kanat)',digi3:'Digipak (3 kanat)',sleeve:'Karton kılıf'};
 let pv=null;
 async function openPv(c){
-  audio.pause();
-  $('#pv').classList.add('on');$('#pvb').innerHTML='<h2>Açılıyor…</h2>';
+  audio.pause();$('#pv').classList.add('on');$('#pvb').innerHTML='<h2>Açılıyor…</h2>';
   const data=(await store(c.id))||{type:'',img:{}};
-  pv={c,data,url:null};chooser();
-  try{const l=tracks[c.id]||=(await api(`lookup?id=${c.id}&entity=song&limit=200`)).filter(x=>x.wrapperType==='track');pv.url=l.find(x=>x.previewUrl)?.previewUrl}catch(e){}
+  const me=pv={c,data,list:[],n:0,view:'pick'};chooser();
+  try{me.list=(tracks[c.id]||=(await api(`lookup?id=${c.id}&entity=song&limit=200`)).filter(x=>x.wrapperType==='track')).filter(x=>x.previewUrl)}catch(e){}
 }
 function chooser(){
-  const {c,data}=pv,slots={front:'Ön kapak',disc:'CD baskısı'};
-  if(data.type!=='sleeve')slots.left='İç kapak';
-  if(data.type==='sleeve')slots.back='Arka yüz';else slots.tray='CD’nin altı';
-  if(data.type==='digi3'){slots.right='Sağ iç kanat';slots.back='Arka yüz'}
-  $('#pvb').innerHTML=`<h2>CD’nin kabı nasıl?</h2><div class="pick">${Object.entries(TYPES).map(([k,v])=>`<button class="glass ${data.type===k?'sel':''}" data-t="${k}">${v}</button>`).join('')}</div>`+
-  (data.type?`<h2>Fotoğraflarını ekle</h2><div class="pick">${Object.entries(slots).map(([k,v])=>`<label class="glass"><img src="${esc(data.img[k]||big(c.art,200))}" alt="">${v}<input type="file" accept="image/*" data-k="${k}" hidden></label>`).join('')}</div><div class="bar"><button class="btn" id="show">Önizlemeyi aç</button></div>`:'');
+  const {c,data}=pv,t=data.type;pv.view='pick';
+  const slots={front:'Ön kapak',spine:'Kenar (sırt)',disc:'CD baskısı',back:'Arka yüz'};
+  if(t!=='sleeve'){slots.left='İç kapak';slots.tray='CD’nin altı'}
+  if(t==='digi3')slots.right='Sağ iç kanat';
+  $('#pvb').innerHTML=`<h2>CD’nin kabı nasıl?</h2><div class="pick">${Object.entries(TYPES).map(([k,v])=>`<button class="glass ${t===k?'sel':''}" data-t="${k}">${v}</button>`).join('')}</div>`+
+  (t?`<h2>Fotoğraflarını ekle</h2><div class="pick">${Object.entries(slots).map(([k,v])=>`<label class="glass">${k==='spine'&&!data.img.spine?`<u style="background:${c.bg}"></u>`:`<img src="${esc(data.img[k]||big(c.art,200))}" alt="">`}${v}<input type="file" accept="image/*" data-k="${k}" hidden></label>`).join('')}</div><h2><button class="btn" id="show">Önizle</button></h2>`:'');
   document.querySelectorAll('#pvb [data-t]').forEach(b=>b.onclick=()=>{data.type=b.dataset.t;store(c.id,data);chooser()});
   document.querySelectorAll('#pvb [data-k]').forEach(f=>f.onchange=async()=>{try{data.img[f.dataset.k]=await shrink(f.files[0]);await store(c.id,data);chooser()}catch(e){alert('Bu fotoğraf açılamadı. JPG ya da PNG dene.')}});
-  if(data.type)$('#show').onclick=scene;
+  if(t)$('#show').onclick=scene;
+}
+/* sürükleme: parmağı izler, bırakınca moved/x/y bildirir */
+function draggable(el,start,move,end){
+  el.onpointerdown=e=>{
+    e.stopPropagation();if(start&&start(e)===false)return;
+    el.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY;let far=0;
+    el.onpointermove=m=>{far=Math.max(far,Math.hypot(m.clientX-x,m.clientY-y));move(m.clientX-x,m.clientY-y,m)};
+    el.onpointerup=el.onpointercancel=u=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;end(far>6,u)};
+  };
 }
 function scene(){
-  const {c,data}=pv,t=data.type,art=encodeURI(big(c.art,600));
-  const bg=(k,d=art)=>`style="background-image:url(&quot;${data.img[k]||d}&quot;)"`;
-  const P=Math.round(Math.min(innerWidth*(t==='digi3'?.31:.45),innerHeight*.29,260));
-  const flap=(cls,inner,outer)=>`<div class="flap ${cls}"><div ${inner}></div><div ${outer}></div></div>`;
+  const {c,data}=pv,t=data.type,art=encodeURI(big(c.art,600));pv.view='scene';
+  const bg=(k,d=art)=>`style="background-color:${c.bg};background-image:url(&quot;${data.img[k]||d}&quot;)"`;
+  const P=Math.round(Math.min(innerWidth*(t==='digi3'?.31:.44),innerHeight*.3,270));
+  const T=Math.round(P*(t==='jewel'?.08:t==='sleeve'?.02:.05));
+  const front=`<div class="art" ${bg('front')}></div><div class="strip" ${bg('spine','')}></div>`;
   const disc=id=>`<div class="cdisc" id="${id}" ${bg('disc')}></div>`;
-  $('#pvb').innerHTML=`<h2>${esc(c.name)}</h2><div id="scene" style="--p:${P}px"><div id="kit" class="${t}">`+
-    (t==='sleeve'?disc('tdisc')+`<div class="tray" ${bg('front')}></div>`:
-      `<div class="tray" ${bg('tray','')}></div>`+disc('tdisc')+(t==='digi3'?flap('fr',bg('right'),bg('back')):'')+flap('fl',bg('left'),bg('front')))+
-    `</div></div><div id="player" style="--p:${P}px"><div id="well">${disc('pdisc')}</div><div id="lcd">Disk yok</div></div>
-    <div class="bar"><button class="btn" id="main">Kabı aç</button><button class="btn" id="shut" hidden>Kabı kapat</button><button class="btn" id="back">Tasarımı değiştir</button></div>`;
-  const kit=$('#kit'),main=$('#main'),shut=$('#shut'),tray=$('#tdisc'),deck=$('#pdisc');
-  let state=0,busy=false;
-  const lid=open=>{kit.classList.toggle('open',open);
-    const x=open&&(t==='jewel'||t==='digi2')?P/2:open&&t==='sleeve'?-P*.3:0;kit.style.transform=`translateX(${x}px)`};
-  async function fly(from,to){
-    const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),f=from.cloneNode(true);
-    f.removeAttribute('id');f.classList.add('fly');
-    Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',inset:'auto',visibility:'visible',translate:'none',transform:'none'});
-    Object.assign(f.style,{left:a.left+'px',top:a.top+'px'});
-    document.body.append(f);from.style.visibility='hidden';
-    const dx=b.left-a.left,dy=b.top-a.top;
-    await f.animate([{transform:'none'},{transform:`translate(${dx*.4}px,${dy*.3-60}px) scale(1.18) rotate(160deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(${b.width/a.width}) rotate(360deg)`}],{duration:1100,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
-    to.style.visibility='visible';f.remove();
-  }
-  main.onclick=async()=>{
-    if(busy)return;busy=true;
-    if(state===0){lid(true);state=1;main.textContent='CD’yi tak';shut.hidden=false}
-    else if(state===1){
-      shut.hidden=true;
-      if(pv.url){audio.src=pv.url;audio.muted=true;audio.play().catch(()=>{})}
-      await fly(tray,deck);$('#player').classList.add('playing');
-      if(pv.url){audio.currentTime=0;audio.muted=false}
-      $('#lcd').textContent=pv.url?'▶ Önizleme çalıyor':'Disk dönüyor (ses önizlemesi yok)';state=2;main.textContent='CD’yi çıkar';
-    }else{
-      audio.pause();$('#player').classList.remove('playing');await fly(deck,tray);
-      $('#lcd').textContent='Disk yok';state=1;main.textContent='CD’yi tak';shut.hidden=false;
-    }
-    busy=false;
+  $('#pvb').innerHTML=`<h2>${esc(c.name)}</h2><div id="scene" style="--p:${P}px;--t:${T}px;--c:${c.bg}"><div id="kit" class="${t}">
+    <div class="back" ${bg('back')}></div><div class="spine" ${bg('spine','')}></div>`+
+    (t==='sleeve'?disc('tdisc')+`<div class="lid"><div class="out">${front}</div></div>`:
+     `<div class="tray" ${bg('tray','')}></div>${disc('tdisc')}`+
+     (t==='digi3'?`<div class="wing"><div class="in" ${bg('right')}></div><div class="out" ${bg('back')}></div></div>`:'')+
+     `<div class="lid"><div class="out">${front}${t==='jewel'?'<i></i><i></i>':''}</div><div class="in" ${bg('left')}></div></div>`)+
+    `</div></div><div id="hint"></div><button class="btn" id="bring">CD çaları getir</button>
+    <div id="player" class="glass" hidden style="--p:${P}px"><div id="well">${disc('pdisc')}</div><div id="lcd">Disk yok</div><div class="keys"><button id="prev" aria-label="Önceki şarkı">⏮</button><button id="pp" aria-label="Çal ya da duraklat">⏯</button><button id="next" aria-label="Sonraki şarkı">⏭</button></div></div>`;
+  const kit=$('#kit'),box=$('#scene'),lid=kit.querySelector('.lid'),wing=kit.querySelector('.wing'),tray=$('#tdisc'),deck=$('#pdisc');
+  let a=0,b=0,ry=28,rx=8,inside=false,base;
+  const paint=()=>{
+    if(t!=='sleeve')lid.style.transform=`translateZ(${T/2}px) rotateY(${-a}deg)`;else lid.style.transform=`translateZ(${T/2}px)`;
+    if(wing)wing.style.transform=`translateZ(${T/4}px) rotateY(${b-180}deg)`;
+    const shift=t==='sleeve'?0:(a-(wing?b:0))/180*P/2;
+    kit.style.transform=`translateX(${shift}px) rotateX(${-rx}deg) rotateY(${ry}deg)`;
+    $('#hint').textContent=inside?'CD’yi çıkarmak için çalardan dışarı sürükle.':t!=='sleeve'&&a<90?'Kapağı tutup sola çek. Boşluğu sürükleyerek kabı döndür.':wing&&b<90?'Sağ kanadı da sağa aç.':'CD’yi tutup çalara sürükle.';
   };
-  shut.onclick=()=>{lid(false);state=0;main.textContent='Kabı aç';shut.hidden=true};
-  $('#back').onclick=()=>{audio.pause();audio.muted=false;chooser()};
+  const lively=on=>box.classList.toggle('drag',on);
+  draggable(box,()=>{base=[ry,rx];lively(true)},(dx,dy)=>{ry=base[0]+dx*.5;rx=Math.max(-35,Math.min(35,base[1]-dy*.3));paint()},()=>lively(false));
+  const hinge=(el,get,set,dir)=>draggable(el,()=>{base=get();lively(true)},dx=>{set(Math.max(0,Math.min(176,base+dir*dx/P*130)));paint()},
+    moved=>{lively(false);set(moved?(get()>(base<90?45:135)?176:0):(base<90?176:0));if(get()){ry=0;rx=0}paint()});
+  if(t!=='sleeve')hinge(lid,()=>a,v=>a=v,-1);
+  if(wing)hinge(wing,()=>b,v=>b=v,1);
+  /* CD'yi elle taşıma */
+  const carry=(from,target,can,done)=>{let g,r;
+    draggable(from,()=>{if(!can())return false;r=from.getBoundingClientRect();
+      g=from.cloneNode();g.removeAttribute('id');g.classList.add('fly');
+      Object.assign(g.style,{inset:'auto',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.width+'px',visibility:'visible',transform:'none',animation:'none'});
+      $('#pv').append(g);from.style.visibility='hidden'},
+    (dx,dy)=>{g.style.translate=`${dx}px ${dy}px`},
+    async(moved,u)=>{
+      const to=target().getBoundingClientRect(),hit=moved&&Math.hypot(u.clientX-to.x-to.width/2,u.clientY-to.y-to.height/2)<to.width*.7;
+      if(hit)done();
+      const end=hit?to:r;
+      await g.animate([{},{translate:`${end.left-r.left}px ${end.top-r.top}px`,width:end.width+'px',height:end.width+'px'}],{duration:300,easing:'ease-out',fill:'forwards'}).finished;
+      g.remove();(hit?target():from).style.visibility='visible';
+    });
+  };
+  const play=i=>{
+    const l=pv.list;if(!inside)return $('#lcd').textContent='Önce CD’yi tak';
+    if(!l.length)return $('#lcd').textContent='Bu albüm için ses önizlemesi yok';
+    pv.n=(i+l.length)%l.length;audio.src=l[pv.n].previewUrl;audio.onended=()=>play(pv.n+1);
+    $('#lcd').textContent=`${l[pv.n].trackNumber}. ${l[pv.n].trackName}`;
+    audio.play().then(()=>$('#player').classList.add('playing')).catch(()=>$('#lcd').textContent='Çalmak için ⏯ tuşuna bas');
+  };
+  carry(tray,()=>deck,()=>{
+    if($('#player').hidden){$('#hint').textContent='Önce CD çaları getir.';return false}
+    return !inside&&(t==='sleeve'||a>90&&(!wing||b>90));
+  },()=>{inside=true;$('#player').classList.add('playing');paint();play(0)});
+  carry(deck,()=>tray,()=>inside,()=>{inside=false;audio.pause();$('#player').classList.remove('playing');$('#lcd').textContent='Disk yok';paint()});
+  $('#bring').onclick=()=>{const p=$('#player');p.hidden=false;$('#bring').hidden=true;
+    p.animate([{translate:'0 60vh'},{translate:'0 0'}],{duration:700,easing:'cubic-bezier(.25,1.2,.4,1)'});
+    setTimeout(()=>p.scrollIntoView({block:'nearest',behavior:'smooth'}),720)};
+  $('#prev').onclick=()=>play(pv.n-1);$('#next').onclick=()=>play(pv.n+1);
+  $('#pp').onclick=()=>{
+    if(!inside||!audio.src)return play(pv.n);
+    if(audio.paused){audio.play().catch(()=>{});$('#player').classList.add('playing')}else{audio.pause();$('#player').classList.remove('playing')}
+  };
+  paint();
 }
-function closePv(){$('#pv').classList.remove('on');$('#pvb').innerHTML='';document.querySelectorAll('.fly').forEach(e=>e.remove());audio.pause();audio.muted=false}
-$('#pvx').onclick=closePv;
-addEventListener('keydown',e=>{if(e.key==='Escape')closePv()});
+function closePv(){$('#pv').classList.remove('on');$('#pvb').innerHTML='';audio.pause();audio.onended=null}
+function back(){if(pv?.view==='scene'){audio.pause();audio.onended=null;chooser()}else closePv()}
+$('#pvx').onclick=back;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv.on'))back()});
 </script>
 </body>
 </html>
