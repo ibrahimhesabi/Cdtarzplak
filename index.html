@@ -361,7 +361,7 @@ build();
 #pv.on{display:flex}#pvx{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:20px;z-index:2}#pv h2{margin:6px 48px 16px}
 .pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:560px}.pick>*{padding:14px 18px;border-radius:20px;cursor:pointer}.pick .sel{background:var(--ink);color:var(--bg)}
 .pick img,.pick u{display:block;width:74px;height:74px;object-fit:cover;border-radius:8px;margin:0 auto 6px}.pick u{width:16px}
-#scene{flex:none;width:100%;height:calc(var(--p) + 50px);display:grid;place-items:center;perspective:2400px;touch-action:none;cursor:grab;transition:translate .7s cubic-bezier(.3,1.1,.4,1)}
+#scene{flex:none;width:100%;height:calc(var(--p) + 80px);display:grid;place-items:center;perspective:2400px;touch-action:none;cursor:grab;transition:translate .7s cubic-bezier(.3,1.1,.4,1)}
 #kit,.lid,.wing,.base{transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.1,.4,1)}.drag,.drag *{transition:none!important}
 #kit{position:relative;width:var(--p);height:var(--p);pointer-events:none}
 .base,.lid,.wing{position:absolute;inset:0;pointer-events:none}.wing{left:100%;right:-100%}.lid,.wing{transform-origin:left}
@@ -428,6 +428,20 @@ build();
 .hub{right:auto;bottom:auto}
 #kit,#kit *{-webkit-user-drag:none}
 .f:after,.jewel .f.tray:after,.jewel .f.inner:after{opacity:.55}
+.f i{position:absolute;pointer-events:none}.f *{pointer-events:none}
+.side{right:auto}
+.jewel .f.bk{background:#c6ced4}
+.bk .paper{inset:1.2% 4%;background:center/contain no-repeat}
+.bk .bs{top:1.2%;bottom:1.2%;width:3.2%;background:var(--c);background-size:100% 100%}
+.bk .bs.l{left:.8%}.bk .bs.r{right:.8%}
+.bk .pin{top:2%;bottom:2%;width:1px;background:#0006;box-shadow:1px 0 #fff9}.bk .pin.l{left:4.5%}.bk .pin.r{right:4.5%}
+.rim{inset:0;border-radius:4px;border:solid #cfd8de99;border-width:calc(var(--p)*.022) calc(var(--p)*.016);box-shadow:inset 0 0 0 1px #0006,inset 0 2px 7px #0007}
+.gutter{left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,#8d979e 0 4%,#eef3f6cc 14%,#aab5bdaa 40%,#f4f8fabb 62%,#7c878fcc 90%,#0005);box-shadow:3px 0 8px #0006}
+.seat{border-radius:50%;box-shadow:inset 0 4px 10px #0009,inset 0 -2px 3px #fffa,0 0 0 1px #0004,0 0 0 4px #ffffff40}
+.fold{right:0;top:0;bottom:0;width:4%;background:linear-gradient(90deg,#0000,#0007)}
+.clip{width:12%;height:4.2%;border-radius:0 0 40% 40%;background:#e4ebef8c;box-shadow:0 2px 3px #0006,inset 0 -1px #fff}
+.clip.b{bottom:0;border-radius:40% 40% 0 0;box-shadow:0 -2px 3px #0006,inset 0 1px #fff}
+.catch{position:absolute;right:.3%;width:1.8%;height:3.4%;border-radius:50%;background:#eef3f6;box-shadow:inset 0 0 0 1px #6f7a82,0 1px 2px #0006}
 </style>
 <div id="pv"><div id="pvt" class="glass" role="group" aria-label="Görünüm"><button data-m="light">☀ Aydınlık</button><button data-m="dark">☾ Karanlık</button></div><button id="pvx" class="glass" aria-label="Kapat">✕</button><div id="pvb"></div></div>
 <script>
@@ -444,25 +458,25 @@ const shrink=file=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObject
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 /* fotoğraf düzenleyici: sürükle, yakınlaştır, döndür, ışık ve kontrast */
 async function editor(k,label){
-  const {c,data}=pv,src=data.src||={},im=await loadImg(k==='spine'?await fitSpine(src[k]||data.img[k]):src[k]||data.img[k]);
-  const [cw,ch]=k==='spine'?[100,800]:data.type==='jewel'&&(k==='back'||k==='tray')?[904,800]:[800,800];
-  const def={z:1,r:0,x:0,y:0,l:100,k:100,d:100,f:1},v={...def,...data.edit?.[k]};
+  const {c,data}=pv,src=data.src||={},im=await loadImg(src[k]||data.img[k]);
+  const [cw,ch]=k==='spine'?[100,800]:data.type==='jewel'&&k==='back'?[850,800]:data.type==='jewel'&&k==='tray'?[904,800]:[800,800];
+  const def={z:1,r:0,x:0,y:0,l:100,k:100,d:100,f:1,sx:100,sy:100},v={...def,...data.edit?.[k]};
   const ed=document.createElement('div');ed.id='ed';ed.dataset.k=k;
   const sl=(key,name,min,max,step)=>`<label><span>${name}</span><input type="range" data-s="${key}" min="${min}" max="${max}" step="${step}" value="${v[key]}"></label>`;
-  ed.innerHTML=`<b>${label}</b><small>Çerçevede görünen kısım kalır. Sürükle, iki parmakla ya da fare tekerleğiyle yakınlaştır.</small><canvas class="${k==='disc'?'round':''}" width="${cw}" height="${ch}"></canvas>${sl('z','Yakınlık',.5,4,.01)}${sl('r','Açı',-180,180,1)}${sl('l','Parlaklık',40,160,1)}${sl('k','Kontrast',40,160,1)}${sl('d','Renk',0,200,1)}
-    <div class="row2"><button class="glass" data-a="turn">90° döndür</button><button class="glass" data-a="flip">Aynala</button><button class="glass" data-a="reset">Sıfırla</button><button class="glass" data-a="new">Başka fotoğraf</button><button class="glass" data-a="del">Kaldır</button><button class="glass" data-a="no">Vazgeç</button><button class="btn" data-a="ok">Kaydet</button></div>`;
+  ed.innerHTML=`<b>${label}</b><small>Çerçevede görünen kısım kalır. Sürükle, iki parmakla ya da fare tekerleğiyle yakınlaştır.</small><canvas class="${k==='disc'?'round':''}" width="${cw}" height="${ch}"></canvas>${sl('z','Yakınlık',.2,4,.01)}${sl('sx','Genişlik',30,300,1)}${sl('sy','Yükseklik',30,300,1)}${sl('r','Açı',-180,180,1)}${sl('l','Parlaklık',40,160,1)}${sl('k','Kontrast',40,160,1)}${sl('d','Renk',0,200,1)}
+    <div class="row2"><button class="glass" data-a="turn">90° döndür</button><button class="glass" data-a="flip">Aynala</button><button class="glass" data-a="mid">Ortala</button><button class="glass" data-a="reset">Sıfırla</button><button class="glass" data-a="new">Başka fotoğraf</button><button class="glass" data-a="del">Kaldır</button><button class="glass" data-a="no">Vazgeç</button><button class="btn" data-a="ok">Kaydet</button></div>`;
   $('#pv').append(ed);
   const cv=ed.querySelector('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
   let wait=0;
   const draw=()=>{wait=0;
-    const s=Math.max(cw/im.width,ch/im.height)*v.z;
-    g.fillStyle='#000';g.fillRect(0,0,cw,ch);g.save();g.translate(cw/2+v.x,ch/2+v.y);g.rotate(v.r*Math.PI/180);g.scale(v.f,1);g.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);g.restore();
+    const s=(k==='spine'?Math.min:Math.max)(cw/im.width,ch/im.height)*v.z;
+    g.fillStyle=k==='spine'?c.bg:'#000';g.fillRect(0,0,cw,ch);g.save();g.translate(cw/2+v.x,ch/2+v.y);g.scale(v.sx/100,v.sy/100);g.rotate(v.r*Math.PI/180);g.scale(v.f,1);g.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);g.restore();
     if(v.l!=100||v.k!=100||v.d!=100){const d=g.getImageData(0,0,cw,ch),p=d.data,m=v.k/100,l=v.l/100;for(let i=0;i<p.length;i+=4){const y=.3*p[i]+.59*p[i+1]+.11*p[i+2],q=v.d/100;for(let j=0;j<3;j++)p[i+j]=((y+(p[i+j]-y)*q)*l-128)*m+128}g.putImageData(d,0,0)}
   };
   const ask=()=>wait||=requestAnimationFrame(draw);
   ed.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{v[i.dataset.s]=+i.value;ask()});
   const sync=()=>ed.querySelectorAll('[data-s]').forEach(i=>i.value=v[i.dataset.s]);
-  const zoom=q=>{v.z=Math.max(.5,Math.min(4,v.z*q));sync();ask()};
+  const zoom=q=>{v.z=Math.max(.2,Math.min(4,v.z*q));sync();ask()};
   const pts=new Map();
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
   cv.onpointermove=e=>{
@@ -476,6 +490,7 @@ async function editor(k,label){
   ed.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
     const a=b.dataset.a;
     if(a==='turn'){v.r=(v.r+270)%360-180;sync();return ask()}
+    if(a==='mid'){v.x=v.y=0;return ask()}
     if(a==='flip'){v.f*=-1;return ask()}
     if(a==='reset'){Object.assign(v,def);sync();return ask()}
     if(a==='new')return pickFile(k,label);
@@ -486,7 +501,7 @@ async function editor(k,label){
   draw();
 }
 async function loadFile(k,label,file){
-  try{if(!file?.type.startsWith('image/'))throw 0;const u=await shrink(file);(pv.data.src||={})[k]=u;pv.data.img[k]=u;delete pv.data.edit?.[k];$('#ed')?.remove();editor(k,label)}
+  try{if(!file?.type.startsWith('image/'))throw 0;const u=await shrink(file);(pv.data.src||={})[k]=u;pv.data.img[k]=k==='spine'?await containSpine(u,pv.c.bg):u;if(k==='spine')pv.data.fit=3;delete pv.data.edit?.[k];$('#ed')?.remove();editor(k,label)}
   catch(e){alert('Bu fotoğraf açılamadı. JPG ya da PNG dene.')}
 }
 function pickFile(k,label){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>loadFile(k,label,f.files[0]);f.click()}
@@ -503,25 +518,18 @@ addEventListener('drop',e=>{
   const z=zone(e),k=$('#ed')?$('#ed').dataset.k:z?.id==='tdisc'?'disc':z?.dataset.k||'front';
   loadFile(k,NAMES[k],e.dataTransfer.files[0]);
 });
-/* sırt fotoğrafının çevresindeki siyah boşlukları atar, yatay çekilmişse dikine çevirir */
-async function fitSpine(src){
-  const im=await loadImg(src),turn=im.width>im.height,w=turn?im.height:im.width,h=turn?im.width:im.height;
-  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
-  if(turn){g.translate(w,0);g.rotate(Math.PI/2)}g.drawImage(im,0,0);
-  const p=g.getImageData(0,0,w,h).data;
-  const dark=(n,at)=>{let d=0;for(let i=0;i<n;i+=2){const o=at(i)*4;if(p[o]+p[o+1]+p[o+2]<90)d++}return d>n/2*.9};
-  const col=x=>dark(h,y=>y*w+x),row=y=>dark(w,x=>y*w+x);
-  let l=0,r=w-1,t=0,b=h-1;while(l<r&&col(l))l++;while(r>l&&col(r))r--;while(t<b&&row(t))t++;while(b>t&&row(b))b--;
-  if(r-l<w*.15||b-t<h*.5){l=0;r=w-1;t=0;b=h-1}
-  const o=document.createElement('canvas');o.width=100;o.height=800;o.getContext('2d').drawImage(c,l,t,r-l+1,b-t+1,0,0,100,800);
-  return o.toDataURL('image/jpeg',.9);
+/* sırt fotoğrafı kırpılmadan ve oranı bozulmadan ortaya yerleşir */
+async function containSpine(src,fill){
+  const im=await loadImg(src),c=document.createElement('canvas');c.width=100;c.height=800;const g=c.getContext('2d');
+  const s=Math.min(100/im.width,800/im.height);g.fillStyle=fill;g.fillRect(0,0,100,800);g.drawImage(im,(100-im.width*s)/2,(800-im.height*s)/2,im.width*s,im.height*s);
+  return c.toDataURL('image/jpeg',.92);
 }
 const TYPES={jewel:'Jewel case',digi2:'Digipak (2 kanat)',digi3:'Digipak (3 kanat)',sleeve:'Karton kılıf'};
 let pv=null;
 async function openPv(c){
   audio.pause();$('#pv').classList.add('on');$('#pvb').innerHTML='<h2>Açılıyor…</h2>';
   const data=(await store(c.id))||{type:'',img:{}};
-  if(data.img.spine&&data.fit!==2){try{data.img.spine=await fitSpine(data.src?.spine||data.img.spine);delete data.edit?.spine;data.fit=2;store(c.id,data)}catch(e){}}
+  if(data.img.spine&&data.src?.spine&&data.fit!==3){try{data.img.spine=await containSpine(data.src.spine,c.bg);delete data.edit?.spine;data.fit=3;store(c.id,data)}catch(e){}}
   const me=pv={c,data,list:[],n:0,view:'pick'};chooser();
   try{me.list=(tracks[c.id]||=(await api(`lookup?id=${c.id}&entity=song&limit=200`)).filter(x=>x.wrapperType==='track')).filter(x=>x.previewUrl)}catch(e){}
 }
@@ -559,20 +567,21 @@ function scene(){
   const spine=data.dark?ridge:url('spine');
   const spot=`left:calc(${jw?55:50}% - ${D/2}px);top:${(P-D)/2}px;right:auto;bottom:auto;width:${D}px;height:${D}px`;
   /* ince, düz plastik yan duvarlar; sırt tek parça */
-  const walls='<div class="w wr"></div><div class="w wt"></div><div class="w wb"></div>';
+  const walls='<div class="w wt"></div><div class="w wb"></div>';
   const shell=z=>`<div class="shell${dk?' dk':''}" style="transform:translateZ(${z}px)">${walls}</div>`;
-  const side=`<div class="side" style="width:${T}px;left:${-T/2}px;background-image:${data.dark&&!data.img.spine?ridge:url('spine')}"></div>`;
-  const front=`<div class="pic" ${bg('front',art)}></div><div class="strip"></div>`;
+  const sp=data.dark&&!data.img.spine?ridge:url('spine');
+  const side=['left:'+(-T/2)+'px;transform:rotateY(-90deg)','right:'+(-T/2)+'px;transform:rotateY(90deg)'].map(q=>`<div class="side" style="width:${T}px;${q};background-image:${sp}"></div>`).join('');
+  const front=`<div class="pic" ${bg('front',art)}></div><div class="strip"></div>${t==='jewel'?'<i class="catch" style="top:22%"></i><i class="catch" style="top:74%"></i>':''}`;
   const disc=id=>`<div class="cdisc" id="${id}" ${bg('disc',art)}></div>`;
   $('#pvb').innerHTML=`<h2>${esc(c.name)}</h2><div id="scene" style="--p:${P}px;--pw:${P*w}px;--h:${T/2}px;--c:${c.bg};--spine:${spine}"><div id="kit" class="${t}">
-    <div class="base">${shell(-T/4)}${side}<div class="f" style="transform:translateZ(${-T/2}px) rotateY(180deg);background-image:${url('back',art)}"></div>`+
-    (sleeve?'':`<div class="f tray${dk?' dk':''}" style="transform:translateZ(${-T/4}px);--photo:${url('tray')}">${jw?(dk?`<i style="position:absolute;left:0;top:0;bottom:0;width:9.8%;background:${ridge};box-shadow:inset -3px 0 5px #ffffff50"></i>`:''):'<div class="well"></div>'}</div>`)+
+    <div class="base">${shell(-T/4)}${side}`+(jw?`<div class="f bk" style="transform:translateZ(${-T/2}px) rotateY(180deg)"><i class="paper" style="background-image:${url('back',art)}"></i><i class="bs l" style="background-image:${sp}"></i><i class="bs r" style="background-image:${sp}"></i><i class="pin l"></i><i class="pin r"></i></div>`:`<div class="f" style="transform:translateZ(${-T/2}px) rotateY(180deg);background-image:${url('back',art)}"></div>`)+
+    (sleeve?'':`<div class="f tray${dk?' dk':''}" style="transform:translateZ(${-T/4}px);--photo:${url('tray')}">${jw?`<i class="rim"></i><i class="gutter"></i><i class="seat" style="left:calc(55% - ${D*.53}px);top:${P*.5-D*.53}px;width:${D*1.06}px;height:${D*1.06}px"></i>`+(dk?`<i style="position:absolute;left:0;top:0;bottom:0;width:9.8%;background:${ridge};box-shadow:inset -3px 0 5px #ffffff50"></i>`:''):'<div class="well"></div>'}</div>`)+
     `<div id="tdisc" class="cdisc" style="${spot};transform:translateZ(${sleeve?-1:-T/4+2}px);background-image:${url('disc',art)}"></div>`+
     (sleeve?'':`<div class="hub" style="left:calc(${jw?55:50}% - ${D*.065}px);top:${P*.5-D*.065}px;width:${D*.13}px;height:${D*.13}px;transform:translateZ(${-T/4+4}px)"></div>`)+`</div>`+
     (t==='digi3'?`<div class="wing"><div class="f" ${bg('right',art)}></div><div class="f" style="transform:rotateY(180deg) translateZ(1px);background-image:${url('back',art)}"></div></div>`:'')+
     `<div class="lid">${sleeve?'':shell(T/4)}<div class="f out" style="transform:translateZ(${T/2}px)">${front}</div>`+
-    (sleeve?'':jw?`<div class="f inner" style="transform:translateZ(.5px) rotateY(180deg);--photo:${url('left')}"></div>`:`<div class="f" style="transform:translateZ(.5px) rotateY(180deg);background-image:${url('left',art)}"></div>`)+
-    `</div></div></div><div id="hint"></div><div class="acts">${sleeve?'':'<button class="glass" id="open">Kapağı aç</button>'}<button class="glass" id="redo">Fotoğrafları düzenle</button><button class="btn" id="bring">CD çaları getir</button></div>
+    (sleeve?'':jw?`<div class="f inner" style="transform:translateZ(.5px) rotateY(180deg);--photo:${url('left')}"><i class="rim"></i><i class="fold"></i><i class="clip" style="left:18%;top:0"></i><i class="clip" style="left:70%;top:0"></i><i class="clip b" style="left:18%"></i><i class="clip b" style="left:70%"></i></div>`:`<div class="f" style="transform:translateZ(.5px) rotateY(180deg);background-image:${url('left',art)}"></div>`)+
+    `</div></div></div><div id="hint"></div><div class="acts"><button class="glass" id="redo">Fotoğrafları düzenle</button><button class="btn" id="bring">CD çaları getir</button></div>
     <div id="player" class="glass" hidden style="--w:${W}px"><div id="well">${disc('pdisc')}</div><div id="lcd">Disk yok</div><div class="keys"><button id="prev" aria-label="Önceki şarkı">⏮</button><button id="pp" aria-label="Çal ya da duraklat">⏯</button><button id="next" aria-label="Sonraki şarkı">⏭</button></div></div>`;
   const kit=$('#kit'),box=$('#scene'),lid=kit.querySelector('.lid'),wing=kit.querySelector('.wing'),tray=$('#tdisc'),deck=$('#pdisc');
   let a=0,b=0,ry=28,rx=-10,inside=false,base,k=1,out=false;
@@ -584,18 +593,27 @@ function scene(){
     k=Math.min(1,(innerWidth-side-40)*.92/need);
     box.style.translate=`${-side/2}px 0`;
     kit.style.transform=`scale3d(${k},${k},${k}) rotateX(${rx}deg) rotateY(${ry}deg) translateX(${sleeve?0:(a-(wing?b:0))/360*P*w}px)`;
-    kit.querySelector('.side').style.clipPath=a>20?'inset(0 50% 0 0)':'none';
-    if(!sleeve)$('#open').textContent=a<180?'Kapağı aç':wing&&b<180?'Sağ kanadı aç':'Kapağı kapat';
+    kit.querySelectorAll('.side').forEach((el,i)=>el.style.clipPath=a<=20?'none':i?'inset(0 0 0 50%)':'inset(0 50% 0 0)');
     if(sleeve)tray.style.translate=inside?'0':'22% 0';
-    $('#hint').textContent=inside?'CD’yi çıkarmak için çalardan dışarı sürükle.':!sleeve&&a<90?'Döndürmek için sürükle. Açmak için düğmeye bas.':wing&&b<90?'Sağ kanadı da aç.':'CD’yi tutup çalara sürükle.';
+    $('#hint').textContent=inside?'CD’yi çıkarmak için çalardan dışarı sürükle.':!sleeve&&a<90?'Açmak için dokun ya da sağ kenarından sola kaydır. Döndürmek için diğer yerlerden sürükle.':wing&&b<90?'Sağ kanat için kapağa dokun.':'CD’yi tutup çalara sürükle.';
   };
   const lively=on=>box.classList.toggle('drag',on);
   /* kap parmağın gittiği yöne döner */
-  draggable(box,()=>{base=[ry,rx];lively(true)},(dx,dy)=>{ry=base[0]+dx*.4;rx=Math.max(-70,Math.min(70,base[1]-dy*.3));paint()},()=>lively(false));
-  if(!sleeve)$('#open').onclick=()=>{
-    if(a<180)a=180;else if(wing&&b<180)b=180;else a=b=0;
-    ry=0;rx=0;paint();
-  };
+  let face,swipe,from;
+  const toggle=()=>{if(a<180)a=180;else if(wing&&b<180)b=180;else a=b=0;ry=0;rx=0;paint()};
+  draggable(box,e=>{
+    face=e.target.closest('.f');swipe=false;
+    if(!sleeve&&face&&lid.contains(face)){const q=e.offsetX/face.offsetWidth;swipe=face.classList.contains('out')?a<90&&q>.65:a>90&&q<.35}
+    base=[ry,rx];from=a;lively(true)
+  },(dx,dy)=>{
+    if(swipe){a=Math.max(0,Math.min(180,from-dx/(P*w*k)*130));return paint()}
+    ry=base[0]+dx*.4;rx=Math.max(-70,Math.min(70,base[1]-dy*.3));paint()
+  },moved=>{
+    lively(false);
+    if(swipe&&moved){a=a>(from<90?35:145)?180:0;ry=0;rx=0;return paint()}
+    /* açıkken yalnızca kapağa dokunmak kapatır */
+    if(!moved&&!sleeve&&face&&(a<180||lid.contains(face)||(wing&&wing.contains(face))))toggle();
+  });
   /* CD'yi elle taşıma */
   const carry=(from,target,can,done)=>{let g,r;
     draggable(from,()=>{if(!can())return false;r=from.getBoundingClientRect();
