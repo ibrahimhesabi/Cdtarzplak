@@ -105,7 +105,9 @@ const $=s=>document.querySelector(s), KEY='cdrafim';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let cds=[];try{cds=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 if(!Array.isArray(cds))cds=[];cds.forEach((c,i)=>c.at??=i);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cds))}catch(e){alert('Kaydedilemedi: tarayıcı depolaması kapalı.')}};
+const MOD=(()=>{try{return sessionStorage.getItem('cdrafim-mod')==='1'}catch(e){return false}})();
+let pub=null;
+const save=()=>{if(pub&&!MOD)return;try{localStorage.setItem(KEY,JSON.stringify(cds))}catch(e){alert('Kaydedilemedi: tarayıcı depolaması kapalı.')}};
 
 /* Apple arama servisi (JSONP, anahtar gerekmez) */
 let n=0;
@@ -448,6 +450,15 @@ build();
 .jewel .rim{border-width:calc(var(--p)*.008) calc(var(--p)*.006)}
 .jewel .f:after{box-shadow:inset 0 0 0 1px #fff8}
 .jewel .side,.jewel .shell .w{box-shadow:none}
+.jewel .lid .pic{inset:.4% .4% .4% 5.8%}
+.jewel .lid .strip{inset:.4% 94.6% .4% .4%}
+.jewel .lid .out{background:#e3e9ed}
+.jewel .rim{border-width:calc(var(--p)*.005) calc(var(--p)*.004)}
+body:not(.mod) :is([data-add],#sort,#del,#redo,#pub,.sheet .links,.tabs button:nth-of-type(3)){display:none!important}
+body:not(.mod) .tabs i{width:calc((100% - 12px)/2)}
+#login{border:0;border-radius:20px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0008;text-align:center}
+#login::backdrop{background:#0008}#login input{display:block;margin:12px auto;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;text-align:center}
+#login button{margin:0 4px}
 </style>
 <div id="pv"><div id="pvt" class="glass" role="group" aria-label="Görünüm"><button data-m="light">☀ Aydınlık</button><button data-m="dark">☾ Karanlık</button></div><button id="pvx" class="glass" aria-label="Kapat">✕</button><div id="pvb"></div></div>
 <script>
@@ -456,6 +467,7 @@ const mem={};let dbp;
 const idb=()=>dbp||=new Promise(ok=>{setTimeout(ok,800);try{const r=indexedDB.open('cdrafim',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}});
 /* depolama çalışmasa bile önizleme açılır; fotoğraflar o oturumda bellekte kalır */
 async function store(key,val){
+  if(pub&&!MOD){if(val)pub.photos[key]=val;return pub.photos[key]}
   if(val)mem[key]=val;
   const db=await idb();if(!db)return mem[key];
   return new Promise(ok=>{setTimeout(()=>ok(mem[key]),800);try{const o=db.transaction('p',val?'readwrite':'readonly').objectStore('p');const r=val?o.put(val,key):o.get(key);r.onsuccess=()=>ok(val||r.result);r.onerror=()=>ok(mem[key])}catch(e){ok(mem[key])}});
@@ -469,8 +481,8 @@ async function editor(k,label){
   const def={z:1,r:0,x:0,y:0,l:100,k:100,d:100,f:1,sx:100,sy:100},v={...def,...data.edit?.[k]};
   const ed=document.createElement('div');ed.id='ed';ed.dataset.k=k;
   const sl=(key,name,min,max,step)=>`<label><span>${name}</span><input type="range" data-s="${key}" min="${min}" max="${max}" step="${step}" value="${v[key]}"></label>`;
-  ed.innerHTML=`<b>${label}</b><small>Çerçevede görünen kısım kalır. Sürükle, iki parmakla ya da fare tekerleğiyle yakınlaştır.</small><canvas class="${k==='disc'?'round':''}" width="${cw}" height="${ch}"></canvas>${sl('z','Yakınlık',.2,4,.01)}${sl('sx','Genişlik',30,300,1)}${sl('sy','Yükseklik',30,300,1)}${sl('r','Açı',-180,180,1)}${sl('l','Parlaklık',40,160,1)}${sl('k','Kontrast',40,160,1)}${sl('d','Renk',0,200,1)}
-    <div class="row2"><button class="glass" data-a="turn">90° döndür</button><button class="glass" data-a="flip">Aynala</button><button class="glass" data-a="mid">Ortala</button><button class="glass" data-a="reset">Sıfırla</button><button class="glass" data-a="new">Başka fotoğraf</button><button class="glass" data-a="del">Kaldır</button><button class="glass" data-a="no">Vazgeç</button><button class="btn" data-a="ok">Kaydet</button></div>`;
+  ed.innerHTML=`<b>${label}</b><small>Çerçevede görünen kısım kalır. Sürükle, iki parmakla ya da fare tekerleğiyle yakınlaştır.</small><canvas class="${k==='disc'?'round':''}" width="${cw}" height="${ch}"></canvas>${sl('z','Yakınlık',.2,10,.01)}${sl('sx','Genişlik',10,1500,1)}${sl('sy','Yükseklik',10,1500,1)}${sl('r','Açı',-180,180,1)}${sl('l','Parlaklık',40,160,1)}${sl('k','Kontrast',40,160,1)}${sl('d','Renk',0,200,1)}
+    <div class="row2"><button class="glass" data-a="turn">90° döndür</button><button class="glass" data-a="flip">Aynala</button><button class="glass" data-a="fill">Çerçeveye doldur</button><button class="glass" data-a="mid">Ortala</button><button class="glass" data-a="reset">Sıfırla</button><button class="glass" data-a="new">Başka fotoğraf</button><button class="glass" data-a="del">Kaldır</button><button class="glass" data-a="no">Vazgeç</button><button class="btn" data-a="ok">Kaydet</button></div>`;
   $('#pv').append(ed);
   const cv=ed.querySelector('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
   let wait=0;
@@ -482,7 +494,7 @@ async function editor(k,label){
   const ask=()=>wait||=requestAnimationFrame(draw);
   ed.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{v[i.dataset.s]=+i.value;ask()});
   const sync=()=>ed.querySelectorAll('[data-s]').forEach(i=>i.value=v[i.dataset.s]);
-  const zoom=q=>{v.z=Math.max(.2,Math.min(4,v.z*q));sync();ask()};
+  const zoom=q=>{v.z=Math.max(.2,Math.min(10,v.z*q));sync();ask()};
   const pts=new Map();
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
   cv.onpointermove=e=>{
@@ -496,6 +508,7 @@ async function editor(k,label){
   ed.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
     const a=b.dataset.a;
     if(a==='turn'){v.r=(v.r+270)%360-180;sync();return ask()}
+    if(a==='fill'){const q=Math.abs(v.r)===90,iw=q?im.height:im.width,ih=q?im.width:im.height,m=(k==='spine'?Math.min:Math.max)(cw/im.width,ch/im.height);v.r=Math.round(v.r/90)*90;Object.assign(v,{z:1,x:0,y:0,sx:cw/(iw*m)*100,sy:ch/(ih*m)*100});sync();return ask()}
     if(a==='mid'){v.x=v.y=0;return ask()}
     if(a==='flip'){v.f*=-1;return ask()}
     if(a==='reset'){Object.assign(v,def);sync();return ask()}
@@ -520,7 +533,7 @@ addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('Files'))retur
 addEventListener('dragleave',e=>{if(!e.relatedTarget)mark()});
 addEventListener('drop',e=>{
   if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();mark();
-  if(!$('#pv.on')||!pv?.data)return;
+  if(!MOD||!$('#pv.on')||!pv?.data)return;
   const z=zone(e),k=$('#ed')?$('#ed').dataset.k:z?.id==='tdisc'?'disc':z?.dataset.k||'front';
   loadFile(k,NAMES[k],e.dataTransfer.files[0]);
 });
@@ -536,7 +549,8 @@ async function openPv(c){
   audio.pause();$('#pv').classList.add('on');$('#pvb').innerHTML='<h2>Açılıyor…</h2>';
   const data=(await store(c.id))||{type:'',img:{}};
   if(data.img.spine&&data.src?.spine&&data.fit!==3){try{data.img.spine=await containSpine(data.src.spine,c.bg);delete data.edit?.spine;data.fit=3;store(c.id,data)}catch(e){}}
-  const me=pv={c,data,list:[],n:0,view:'pick'};chooser();
+  const me=pv={c,data,list:[],n:0,view:'pick'};
+  if(MOD)chooser();else{data.type||='jewel';scene()}
   try{me.list=(tracks[c.id]||=(await api(`lookup?id=${c.id}&entity=song&limit=200`)).filter(x=>x.wrapperType==='track')).filter(x=>x.previewUrl)}catch(e){}
 }
 function chooser(){
@@ -568,7 +582,7 @@ function scene(){
   const wide=innerWidth>=800,sleeve=t==='sleeve';
   const P=Math.round(Math.min(innerWidth*.74,innerHeight*(wide?.66:.45),560));
   const W=Math.round(wide?Math.min(innerWidth*.27,innerHeight*.52,420):Math.min(innerWidth*.72,innerHeight*.36));
-  const jw=t==='jewel',w=jw?1.13:1,T=Math.round(P*(jw?.062:sleeve?.015:.055)),D=Math.round(P*.88);
+  const jw=t==='jewel',w=jw?1.13:1,T=Math.round(P*(jw?.072:sleeve?.015:.055)),D=Math.round(P*.88);
   const dk=data.dark&&!sleeve,ridge='repeating-linear-gradient(#050505 0 3px,#555 3px 4px,#111 4px 6px)';
   const spine=data.dark?ridge:url('spine');
   const spot=`left:calc(${jw?55:50}% - ${D/2}px);top:${(P-D)/2}px;right:auto;bottom:auto;width:${D}px;height:${D}px`;
@@ -659,10 +673,39 @@ function scene(){
   paint();
 }
 function closePv(){$('#pv').classList.remove('on');$('#pvb').innerHTML='';audio.pause();audio.onended=null}
-function back(){if($('#ed'))return $('#ed').remove();if(pv?.view==='scene'){audio.pause();audio.onended=null;chooser()}else closePv()}
+function back(){if($('#ed'))return $('#ed').remove();if(MOD&&pv?.view==='scene'){audio.pause();audio.onended=null;chooser()}else closePv()}
 $('#pvx').onclick=back;
 document.querySelectorAll('#pvt button').forEach(b=>b.onclick=()=>{if(root.dataset.theme!==b.dataset.m)$('#theme').click()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv.on'))back()});
+</script>
+<dialog id="login"><b>Moderatör girişi</b><input type="password" inputmode="numeric" placeholder="Kod" aria-label="Moderatör kodu"><p id="bad" hidden>Kod yanlış.</p><button class="btn" id="go">Giriş yap</button><button id="nogo">Vazgeç</button></dialog>
+<script>
+/* Kod sayfa kaynağında görünür; başkalarının gördüğü veriyi yalnızca sunucuya dosya yükleyebilen değiştirebilir. */
+const setMod=v=>{try{sessionStorage.setItem('cdrafim-mod',v)}catch(e){}location.reload()};
+document.body.classList.toggle('mod',MOD);
+const top_=$('.top'),mk=(id,t)=>{const b=document.createElement('button');b.id=id;b.textContent=t;top_.append(b);return b};
+mk('modb',MOD?'Çıkış':'🔒').onclick=()=>MOD?setMod(''):$('#login').showModal();
+$('#modb').setAttribute('aria-label',MOD?'Moderatörden çık':'Moderatör girişi');
+const tryLogin=()=>{$('#login input').value==='1234'?setMod('1'):$('#bad').hidden=false};
+$('#go').onclick=tryLogin;$('#login input').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')tryLogin()};
+$('#nogo').onclick=()=>$('#login').close();
+mk('pub','Yayınla').onclick=async()=>{
+  const photos={},time=Date.now();
+  for(const c of cds){const d=await store(c.id);if(d)photos[c.id]={type:d.type,dark:d.dark,img:d.img}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({time,cds,photos})],{type:'application/json'}));a.download='cd-verisi.json';a.click();
+  try{localStorage.setItem(KEY+'yayin',time)}catch(e){}
+  alert('cd-verisi.json indirildi. Bu dosyayı sitende index.html ile aynı klasöre yükle; herkes yeni halini görür.');
+};
+(async()=>{
+  let d;try{const r=await fetch('cd-verisi.json',{cache:'no-store'});if(!r.ok)return;d=await r.json();if(!Array.isArray(d.cds))return}catch(e){return}
+  if(MOD){
+    let seen=0;try{seen=+localStorage.getItem(KEY+'yayin')||0}catch(e){}
+    if(d.time<=seen||(cds.length&&!confirm('Sitede daha yeni bir yayın var. Bu cihazdaki koleksiyonun yerine o yüklensin mi?')))return;
+    for(const id in d.photos)await store(+id,d.photos[id]);
+    cds=d.cds;save();try{localStorage.setItem(KEY+'yayin',d.time)}catch(e){}
+  }else{pub=d;cds=d.cds}
+  build();
+})();
 </script>
 </body>
 </html>
