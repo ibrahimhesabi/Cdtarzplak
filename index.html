@@ -516,7 +516,7 @@ const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);
 /* fotoğraf düzenleyici: sürükle, yakınlaştır, döndür, ışık ve kontrast */
 async function editor(k,label){
   const {c,data}=pv,src=data.src||={},im=await loadImg(src[k]||data.img[k]);
-  const [cw,ch]=k==='spine'?[100,800]:k==='oTop'?[800,100]:data.type==='jewel'&&['back','tray','oFront','oBack'].includes(k)?[904,800]:[800,800];
+  const [cw,ch]=k==='strip'?(data.type==='sleeve'?[66,800]:[40,800]):k==='spine'?[100,800]:k==='oTop'?[800,100]:data.type==='jewel'&&['back','tray','oFront','oBack'].includes(k)?[904,800]:[800,800];
   const def={z:1,r:0,x:0,y:0,l:100,k:100,d:100,f:1,sx:100,sy:100},v={...def,...data.edit?.[k]};
   const ed=document.createElement('div');ed.id='ed';ed.dataset.k=k;
   const sl=(key,name,min,max,step)=>`<label><span>${name}</span><input type="range" data-s="${key}" min="${min}" max="${max}" step="${step}" value="${v[key]}"></label>`;
@@ -564,7 +564,7 @@ async function loadFile(k,label,file){
 }
 function pickFile(k,label){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>loadFile(k,label,f.files[0]);f.click()}
 /* bilgisayardan sürüklenen fotoğraf: kutucuğa bırakılırsa oraya, CD'ye bırakılırsa baskıya, boşluğa bırakılırsa ön kapağa */
-const NAMES={front:'Ön kapak',spine:'Kenar (sırt)',disc:'CD baskısı',back:'Arka yüz',left:'İç kapak',tray:'CD’nin altı',right:'Sağ iç kanat',flap:'Sağ kanadın kapağı',oFront:'Kartonet önü',oBack:'Kartonet arkası',oTop:'Kartonet üst kenarı'};
+const NAMES={front:'Ön kapak',spine:'Kenar (sırt)',strip:'Ön şerit',disc:'CD baskısı',back:'Arka yüz',left:'İç kapak',tray:'CD’nin altı',right:'Sağ iç kanat',flap:'Sağ kanadın kapağı',oFront:'Kartonet önü',oBack:'Kartonet arkası',oTop:'Kartonet üst kenarı'};
 let over;
 const mark=el=>{over?.classList.remove('over');over=el;el?.classList.add('over')};
 const zone=e=>e.target.closest?.('[data-k],#tdisc,#ed canvas');
@@ -594,14 +594,15 @@ async function openPv(c){
 }
 function chooser(){
   const {c,data}=pv,t=data.type;pv.view='pick';
-  const slots={front:'Ön kapak',spine:'Kenar (sırt)',disc:'CD baskısı',back:'Arka yüz'};
+  const slots={front:'Ön kapak',spine:'Kenar (sırt)',strip:'Ön şerit',disc:'CD baskısı',back:'Arka yüz'};
+  if(t==='digi2'||t==='digi3')delete slots.strip;
   if(t!=='sleeve'){slots.left='İç kapak';if(!data.dark)slots.tray='CD’nin altı'}
   if(t==='jewel'&&data.card){slots.oFront='Kartonet önü';slots.oBack='Kartonet arkası';slots.oTop='Kartonet üst kenarı'}
   if(t==='digi3'){slots.flap='Sağ kanadın kapağı';slots.right='Sağ iç kanat'}
   $('#pvb').innerHTML=`<h2>CD’nin kabı nasıl?</h2><div class="pick">${Object.entries(TYPES).map(([k,v])=>`<button class="glass ${t===k?'sel':''}" data-t="${k}">${v}</button>`).join('')}</div>`+
   (t?`<h2>Kenar</h2><div class="pick"><button class="glass ${data.dark?'':'sel'}" data-d="">Renk ya da fotoğraf</button><button class="glass ${data.dark?'sel':''}" data-d="1">Siyah tırtıklı (dark side)</button></div>
   ${t==='jewel'?`<h2>Kartonet</h2><div class="pick"><button class="glass ${data.card?'':'sel'}" data-c="">Yok</button><button class="glass ${data.card?'sel':''}" data-c="1">Var</button></div>`:''}
-  <h2>Fotoğraflar</h2><p class="note">Fotoğrafı kutucuğa sürükleyip bırakabilir ya da dokunup seçebilirsin. Eklediğine tekrar dokunursan kırpıp düzenlersin.</p><div class="pick">${Object.entries(slots).map(([k,v])=>`<button class="glass" data-k="${k}">${k==='spine'&&!data.img.spine?`<u style="background:${c.bg}"></u>`:`<img src="${esc(data.img[k]||big(c.art,200))}" alt="">`}${v}${data.img[k]?' ✎':' ＋'}</button>`).join('')}</div><h2><button class="btn" id="show">Önizle</button></h2>`:'');
+  <h2>Fotoğraflar</h2><p class="note">Fotoğrafı kutucuğa sürükleyip bırakabilir ya da dokunup seçebilirsin. Eklediğine tekrar dokunursan kırpıp düzenlersin.</p><div class="pick">${Object.entries(slots).map(([k,v])=>`<button class="glass" data-k="${k}">${(k==='spine'||k==='strip')&&!data.img[k]?`<u style="background:${c.bg}"></u>`:`<img src="${esc(data.img[k]||big(c.art,200))}" alt="">`}${v}${data.img[k]?' ✎':' ＋'}</button>`).join('')}</div><h2><button class="btn" id="show">Önizle</button></h2>`:'');
   document.querySelectorAll('#pvb [data-t]').forEach(b=>b.onclick=()=>{data.type=b.dataset.t;store(c.id,data);chooser()});
   document.querySelectorAll('#pvb [data-d]').forEach(b=>b.onclick=()=>{data.dark=!!b.dataset.d;store(c.id,data);chooser()});
   document.querySelectorAll('#pvb [data-c]').forEach(b=>b.onclick=()=>{data.card=!!b.dataset.c;store(c.id,data);chooser()});
@@ -633,7 +634,7 @@ function scene(){
   const shell=z=>`<div class="shell${dk?' dk':''}" style="transform:translateZ(${z}px)">${walls}</div>`;
   const sp=data.dark&&!data.img.spine?ridge:url('spine');
   const side=['left:'+(-T/2)+'px;transform:rotateY(-90deg)','right:'+(-T/2)+'px;transform:rotateY(90deg)'].map(q=>`<div class="side" style="width:${T}px;${q};background-image:${sp}"></div>`).join('');
-  const front=`<div class="pic" ${bg('front',art)}></div>${t==='digi2'||t==='digi3'?'':'<div class="strip"></div>'}${t==='jewel'?'<i class="catch" style="top:22%"></i><i class="catch" style="top:74%"></i>':''}`;
+  const front=`<div class="pic" ${bg('front',art)}></div>${t==='digi2'||t==='digi3'?'':`<div class="strip" ${data.img.strip?bg('strip'):''}></div>`}${t==='jewel'?'<i class="catch" style="top:22%"></i><i class="catch" style="top:74%"></i>':''}`;
   const disc=id=>`<div class="cdisc" id="${id}" ${bg('disc',art)}></div>`;
   $('#pvb').innerHTML=`<h2>${esc(c.name)}</h2><div id="scene" style="--p:${P}px;--pw:${P*w}px;--h:${T/2}px;--c:${c.bg};--spine:${spine}"><div id="kit" class="${t}">${jw&&data.card?`<div class="oc"><div class="f ocf" style="transform:translateZ(${T/2+1.5}px);background-image:${data.img.oFront?url('oFront'):url('front',art)}"></div><div class="f ocb" style="transform:translateZ(${-T/2-1.5}px) rotateY(180deg);background-image:${data.img.oBack?url('oBack'):url('back',art)}"></div>${['top:'+(-(T+3)/2-1),'top:'+(P-(T+3)/2+1)].map(q=>`<i class="oe" style="${q}px;height:${T+3}px;background-image:${url('oTop')}"></i>`).join('')}</div>`:''}
     <div class="base">${shell(-T/4)}${side}<div class="f" style="transform:translateZ(${-T/2}px) rotateY(180deg);background-size:100% 100%;background-image:${url('back',art)}"></div>`+
