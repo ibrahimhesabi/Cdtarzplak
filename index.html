@@ -347,15 +347,25 @@ grab.onpointerdown=e=>{gy=e.clientY;grab.setPointerCapture(e.pointerId)};
 grab.onpointerup=e=>{if(gy!==null&&e.clientY-gy>50)close_();gy=null};
 
 /* ---------- yedek ---------- */
-$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cds)],{type:'application/json'}));a.download='cd-rafim-yedek.json';a.click()};
+$('#exp').onclick=async()=>{
+  const photos={};
+  for(const c of cds){const d=await store(c.id);if(d)photos[c.id]=d}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({cds,photos})],{type:'application/json'}));a.download='cd-rafim-yedek.json';a.click();
+  alert(cds.length+' CD ve '+Object.keys(photos).length+' CD’nin kap/fotoğraf ayarı yedeklendi. İndirilen dosyayı sakla.');
+};
 $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   try{
-    const d=JSON.parse(await e.target.files[0].text());
-    if(!Array.isArray(d)||!d.every(c=>Number.isInteger(c.id)&&c.art&&/^(rgb|hsl)\([\d ,%]+\)$/.test(c.bg)&&/^#[0-9a-f]+$/.test(c.fg)))throw 0;
+    const j=JSON.parse(await e.target.files[0].text()),d=Array.isArray(j)?j:j.cds,ph=j.photos||{};
+    if(!Array.isArray(d)||!d.length||!d.every(c=>Number.isInteger(c.id)&&c.art&&/^(rgb|hsl)\([\d ,%]+\)$/.test(c.bg)&&/^#[0-9a-f]+$/.test(c.fg)))throw 0;
+    const safe=o=>Object.values(o||{}).every(v=>/^data:image\/[\w+.-]+;base64,[A-Za-z0-9+\/=]*$/.test(v));
+    if(!Object.values(ph).every(p=>safe(p.img)&&safe(p.src)))throw 0;
+    if(!confirm(d.length+' CD yüklenecek. Aynı CD’lerin fotoğrafları yedektekiyle değiştirilecek. Devam edilsin mi?'))return;
     d.forEach(c=>{if(!/^https:/.test(c.url))c.url='';c.at??=Date.now();if(!cds.some(x=>x.id===c.id))cds.push(c)});
-    save();build();close_();last='';
+    for(const c of d)if(ph[c.id])await store(c.id,{...await store(c.id),...ph[c.id]});
+    save();build();close_();last='';alert('Yedek yüklendi.');
   }catch(x){$('#msg').textContent='Bu dosya geçerli bir yedek değil.'}
+  finally{e.target.value=''}
 };
 build();
 </script>
@@ -485,14 +495,22 @@ body:not(.mod) .tabs i{width:calc((100% - 12px)/2)}
 <script>
 /* fotoğraflar büyük olduğu için IndexedDB'de saklanır */
 const mem={};let dbp;
-const idb=()=>dbp||=new Promise(ok=>{setTimeout(ok,800);try{const r=indexedDB.open('cdrafim',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}});
+const idb=()=>dbp||=new Promise(ok=>{setTimeout(ok,5000);try{const r=indexedDB.open('cdrafim',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}});
 /* depolama çalışmasa bile önizleme açılır; fotoğraflar o oturumda bellekte kalır */
 async function store(key,val){
   if(pub&&!MOD){if(val)pub.photos[key]=val;return pub.photos[key]}
   if(val)mem[key]=val;
-  const db=await idb();if(!db)return mem[key];
-  return new Promise(ok=>{setTimeout(()=>ok(mem[key]),800);try{const o=db.transaction('p',val?'readwrite':'readonly').objectStore('p');const r=val?o.put(val,key):o.get(key);r.onsuccess=()=>ok(val||r.result);r.onerror=()=>ok(mem[key])}catch(e){ok(mem[key])}});
+  const db=await idb();
+  if(!db){if(val)warn();return mem[key]}
+  return new Promise(ok=>{
+    const fail=()=>{if(val)warn();ok(mem[key])};
+    try{
+      const tx=db.transaction('p',val?'readwrite':'readonly'),o=tx.objectStore('p'),r=val?o.put(val,key):o.get(key);
+      tx.oncomplete=()=>ok(val||r.result);tx.onerror=tx.onabort=fail;
+    }catch(e){fail()}
+  });
 }
+const warn=()=>alert('DİKKAT: Fotoğraf kalıcı olarak kaydedilemedi. Sayfayı kapatmadan yedek al ve depolama alanını kontrol et.');
 const shrink=file=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.onerror=no;im.src=u});
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 /* fotoğraf düzenleyici: sürükle, yakınlaştır, döndür, ışık ve kontrast */
@@ -734,6 +752,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv.on'))back()});
 /* Kod sayfa kaynağında görünür; başkalarının gördüğü veriyi yalnızca sunucuya dosya yükleyebilen değiştirebilir. */
 const setMod=v=>{try{sessionStorage.setItem('cdrafim-mod',v)}catch(e){}location.reload()};
 document.body.classList.toggle('mod',MOD);
+if(MOD)navigator.storage?.persist?.().catch(()=>{});
 const top_=$('.top'),mk=(id,t)=>{const b=document.createElement('button');b.id=id;b.textContent=t;top_.append(b);return b};
 mk('modb',MOD?'Çıkış':'🔒').onclick=()=>MOD?setMod(''):$('#login').showModal();
 $('#modb').setAttribute('aria-label',MOD?'Moderatörden çık':'Moderatör girişi');
@@ -741,18 +760,21 @@ const tryLogin=()=>{$('#login input').value==='1234'?setMod('1'):$('#bad').hidde
 $('#go').onclick=tryLogin;$('#login input').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')tryLogin()};
 $('#nogo').onclick=()=>$('#login').close();
 mk('pub','Yayınla').onclick=async()=>{
+  if(!cds.length)return alert('Bu tarayıcıda rafta CD yok, dosya oluşturulmadı.');
   const photos={},time=Date.now();
   for(const c of cds){const d=await store(c.id);if(d)photos[c.id]={type:d.type,dark:d.dark,card:d.card,fit:3,img:d.img}}
+  const ready=Object.values(photos).filter(p=>p.type).length;
+  if(!confirm(cds.length+' CD, bunlardan '+ready+' tanesinin önizlemesi hazır. Dosya indirilsin mi?'))return;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({time,cds,photos})],{type:'application/json'}));a.download='cd-verisi.json';a.click();
   try{localStorage.setItem(KEY+'yayin',time)}catch(e){}
   alert('cd-verisi.json indirildi. Bu dosyayı sitende index.html ile aynı klasöre yükle; herkes yeni halini görür.');
 };
 (async()=>{
-  let d;try{const r=await fetch('cd-verisi.json',{cache:'no-store'});if(!r.ok)return;d=await r.json();if(!Array.isArray(d.cds))return}catch(e){return}
+  let d;try{const r=await fetch('cd-verisi.json',{cache:'no-store'});if(!r.ok)return;d=await r.json();if(!Array.isArray(d.cds)||!d.cds.length)return}catch(e){return}
   if(MOD){
     let seen=0;try{seen=+localStorage.getItem(KEY+'yayin')||0}catch(e){}
     if(d.time<=seen||(cds.length&&!confirm('Sitede daha yeni bir yayın var. Bu cihazdaki koleksiyonun yerine o yüklensin mi?')))return;
-    for(const id in d.photos)await store(+id,d.photos[id]);
+    for(const id in d.photos)await store(+id,{...await store(+id),...d.photos[id]});
     cds=d.cds;save();try{localStorage.setItem(KEY+'yayin',d.time)}catch(e){}
   }else{pub=d;cds=d.cds}
   build();
